@@ -5,10 +5,29 @@
 
 ## Current work
 
-<!-- What are we actively building? Be specific. -->
 - Last merged: `feat/equip-agent-enhancements` (class-aware defaults, supplies, cost tracking, take defaults shortcut)
 - All stale branches purged. Repo clean on main.
-- Next: TBD — awaiting direction
+
+## Active priority
+
+**RM81.3 — Measure the model on a real dj2 task.** Run a supervised full loop
+(35B) on a real dj2 card: brief card → readiness_check → completion_contract
+→ implement on a feature branch → run tests → commit → push. Record steps,
+time, refusals, mistakes. This is the "can we walk away?" test — validates
+the entire autonomous loop before investing in infrastructure hardening.
+
+## Execution order
+
+1. **RM81.3** — Real dj2 task test (current)
+2. **RM75** — Corpus guard bug fix (design_oracle old DB compat)
+3. **RM80.1** — LLM lifecycle refactor (explicit `ensure_llm()` per entry point)
+4. **RM80.2** — In-process mock server fixture (follows from 80.1)
+5. **RM81.4** — Desktop operational checks
+
+## Next steps
+
+Start RM81.3: find a real, non-trivial dj2 task, set up the supervised loop
+with Bart watching.
 
 ## Recent decisions
 
