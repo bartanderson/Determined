@@ -69,20 +69,8 @@ _PROFILES: dict[str, dict] = {
         "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
         "server_args": [
             "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
-            "-c", "32768", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0",
+            "-c", "65536", "fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
             "-t", "8", "--alias", "qwen36-35b",
-        ],
-        "prefix_no_think": False,
-        "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},
-    },
-    "agent_ctx65k": {
-        "port": 8083,
-        "display_name": "Qwen3.6-35B-A3B (65k ctx)",
-        "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
-        "server_args": [
-            "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
-            "-c", "65536", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0",
-            "-t", "8", "--alias", "qwen36-35b-65k",
         ],
         "prefix_no_think": False,
         "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},
