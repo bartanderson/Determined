@@ -6,7 +6,15 @@
       "name": "Local llama-server (agent profile)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "http://127.0.0.1:8083/v1" },
-      "models": { "qwen36-35b": { "name": "Qwen3.6 35B A3B" } }
+      "models": { 
+        "qwen36-35b": { 
+          "name": "Qwen3.6 35B A3B",
+          "limit": {
+            "context": 65536,
+            "output": 8192 
+          } 
+        }
+      }
     }
   },
   "permissions": [

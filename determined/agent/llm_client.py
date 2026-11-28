@@ -51,6 +51,8 @@ _VL_SNAPSHOT     = r"C:\hf_cache\hub\models--Qwen--Qwen3-VL-8B-Thinking-GGUF\sna
 #   agent    -- the model a coding agent (opencode) drives. Text-only MoE with experts on
 #               CPU so it fits an 8 GB card alongside a 32k KV cache. Needs --jinja for
 #               tool calling. Separate port so it never collides with `analysis`.
+#   agent_ctx65k -- same model as `agent` but with -c 65536 for testing larger context.
+#                   Needs --jinja for tool calling. Same port as `agent` (not concurrent).
 # Only one profile's server fits in VRAM at a time on the 8 GB card.
 _PROFILES: dict[str, dict] = {
     "analysis": {
@@ -69,6 +71,18 @@ _PROFILES: dict[str, dict] = {
             "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
             "-c", "32768", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0",
             "-t", "8", "--alias", "qwen36-35b",
+        ],
+        "prefix_no_think": False,
+        "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},
+    },
+    "agent_ctx65k": {
+        "port": 8083,
+        "display_name": "Qwen3.6-35B-A3B (65k ctx)",
+        "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
+        "server_args": [
+            "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
+            "-c", "65536", "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0",
+            "-t", "8", "--alias", "qwen36-35b-65k",
         ],
         "prefix_no_think": False,
         "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},
@@ -329,12 +343,18 @@ def start_server(wait_seconds: int = 90) -> bool:
 def stop_server(any_owner: bool = False) -> None:
     """Terminate the subprocess started by start_server(). No-op if we didn't launch it.
 
-    any_owner=True also stops a server on this profile's port that another process
-    started (used by tools/llm_server.py, which runs in a different process)."""
+    any_owner=True also stops any running llama-server (used by tools/llm_server.py,
+    which runs in a different process and may have a different profile in cfg)."""
     global _server_proc
     if _server_proc and _server_proc.poll() is None:
         logger.info("llm_client.stop_server: terminating pid %d", _server_proc.pid)
         _server_proc.terminate()
     elif any_owner:
-        _kill_servers_on_port(LLM_PORT)
+        # Kill all running llama-server processes regardless of port, since the CLI
+        # stop command may be invoked with a cfg profile that doesn't match the
+        # actually-running server (e.g., cfg says ctx65k/port 8083 but agent/8083
+        # is what's listening).
+        for pid, _ in _llama_servers():
+            subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
+            logger.info("llm_client.stop_server: killed pid %d", pid)
     _server_proc = None
