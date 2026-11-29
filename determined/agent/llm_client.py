@@ -52,7 +52,7 @@ _VL_SNAPSHOT     = r"C:\hf_cache\hub\models--Qwen--Qwen3-VL-8B-Thinking-GGUF\sna
 #               CPU so it fits an 8 GB card alongside a 32k KV cache. Needs --jinja for
 #               tool calling. Separate port so it never collides with `analysis`.
 #   agent_ctx65k -- same model as `agent` but with -c 65536 for testing larger context.
-#                   Needs --jinja for tool calling. Same port as `agent` (not concurrent).
+#                   Needs --jinja for tool calling. Separate port so it never collides.
 # Only one profile's server fits in VRAM at a time on the 8 GB card.
 _PROFILES: dict[str, dict] = {
     "analysis": {
@@ -69,7 +69,7 @@ _PROFILES: dict[str, dict] = {
         "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
         "server_args": [
             "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
-            "-c", "65536", "fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
+            "-c", "32768", "-fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
             "-t", "8", "--alias", "qwen36-35b",
         ],
         "prefix_no_think": False,
@@ -340,7 +340,7 @@ def stop_server(any_owner: bool = False) -> None:
     elif any_owner:
         # Kill all running llama-server processes regardless of port, since the CLI
         # stop command may be invoked with a cfg profile that doesn't match the
-        # actually-running server (e.g., cfg says ctx65k/port 8083 but agent/8083
+        # actually-running server (e.g., cfg says ctx65k/port 8084 but agent/8083
         # is what's listening).
         for pid, _ in _llama_servers():
             subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)

@@ -1,6 +1,14 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "local/qwen36-35b",
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "buffer": "15%",
+    "keep": {
+      "tokens": 12000
+    }
+  },
   "providers": {
     "local": {
       "name": "Local llama-server (agent profile)",
@@ -9,6 +17,14 @@
       "models": { 
         "qwen36-35b": { 
           "name": "Qwen3.6 35B A3B",
+          "capabilities": {
+            "tools": true
+          },
+          "body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            }
+          },
           "limit": {
             "context": 65536,
             "output": 32768 
