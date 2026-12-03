@@ -12,8 +12,8 @@ RuleIdx == 1..NumRules
 EventIdx == 1..NumEventTypes
 
 VARIABLE rule_cond_ok, n_pending, pend_et, pend_ed,
-         n_active, act_rule, act_et, act_ed,
-         depth, stop
+          n_active, act_rule, act_et, act_ed,
+          depth, stop, rule_order
 
 TypeOK ==
   rule_cond_ok \in [RuleIdx -> 0..1]
@@ -26,6 +26,7 @@ TypeOK ==
   /\ act_ed \in [1..MaxActive -> 0..MaxDepth]
   /\ depth \in 0..MaxDepth
   /\ stop \in 0..1
+  /\ rule_order \in [RuleIdx -> RuleIdx]
 
 Init ==
   rule_cond_ok \in [RuleIdx -> 0..1]
@@ -48,21 +49,22 @@ Init ==
   /\ act_ed = [i \in 1..MaxActive |-> 0]
   /\ depth = 0
   /\ stop = 0
+  /\ rule_order = [i \in RuleIdx |-> i]  (* priority sort: rules ordered by priority *)
 
 EventArrival ==
   n_pending < MaxEvents
   /\ \E idx \in 1..NumEventTypes,
-          ed \in 0..MaxDepth :
-        n_pending' = n_pending + 1
-        /\ pend_et' = [pend_et EXCEPT ![n_pending + 1] = idx]
-        /\ pend_ed' = [pend_ed EXCEPT ![n_pending + 1] = ed]
-        /\ rule_cond_ok' = rule_cond_ok
-        /\ n_active' = n_active
-        /\ act_rule' = act_rule
-        /\ act_et' = act_et
-        /\ act_ed' = act_ed
-        /\ depth' = depth
-        /\ stop' = stop
+           ed \in 0..MaxDepth :
+         n_pending' = n_pending + 1
+         /\ pend_et' = [pend_et EXCEPT ![n_pending + 1] = idx]
+         /\ pend_ed' = [pend_ed EXCEPT ![n_pending + 1] = ed]
+         /\ rule_cond_ok' = rule_cond_ok
+         /\ n_active' = n_active
+         /\ act_rule' = act_rule
+         /\ act_et' = act_et
+         /\ act_ed' = act_ed
+         /\ depth' = depth
+         /\ stop' = stop
 
 ProcessEvent ==
   n_pending > 0

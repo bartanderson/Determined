@@ -68,8 +68,8 @@ _PROFILES: dict[str, dict] = {
         "display_name": "Qwen3.6-35B-A3B",
         "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
         "server_args": [
-            "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
-            "-c", "32768", "-fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
+            "--jinja", "-ngl", "99", "-c", "32768", "-fa", "on",
+            "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
             "-t", "8", "--alias", "qwen36-35b",
         ],
         "prefix_no_think": False,
