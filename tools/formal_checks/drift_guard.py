@@ -26,13 +26,32 @@ from typing import Any
 # ---------------------------------------------------------------------------
 
 def _extract_operator_body(text: str, name: str) -> str | None:
-    """Extract the body of an operator definition (multiline)."""
-    # Matches `Name == \n  ...` until next top-level definition
-    pattern = rf"^{re.escape(name)}\s*==\s*\n(.*?)(?=\n^\w+\s*==|\Z)"
+    """Extract the body of an operator definition (multiline).
+
+    Stops at the next top-level operator definition (Name ==) or at a
+    TLA+ comment block (* ... *) that precedes the next operator.
+    Trailing comments from subsequent operators are stripped.
+    """
+    # Matches `Name == \n  ...` until next top-level definition or Z
+    pattern = rf"^{re.escape(name)}\s*==\s*\n(.*?)(?=\Z)"
     m = re.search(pattern, text, re.MULTILINE | re.DOTALL)
-    if m:
-        return m.group(1)
-    return None
+    if not m:
+        return None
+
+    body = m.group(1)
+
+    # Stop at the next operator definition line (Name ==)
+    next_op = re.search(r"\n(?:^\w+\s*==)", body, re.MULTILINE)
+    if next_op:
+        body = body[: next_op.start()]
+
+    # Strip trailing comment blocks that belong to the next operator
+    # (e.g. "(* ProcessEvent: iterate over rules *)").
+    # Match complete (* ... *) blocks, including surrounding whitespace
+    # and newlines, only at the end of the string.
+    body = re.sub(r"(\n\(\*.*?\*\))+$", "", body, flags=re.MULTILINE | re.DOTALL)
+
+    return body
 
 
 def _extract_tla_params(body: str) -> list[str]:
@@ -267,6 +286,9 @@ BENIGN_EXTRA_TAGS = {
     # variable (set in StopTransition). Different level of detail, same
     # underlying concept — suppress to avoid cross-granularity noise.
     "stop_on_match",     # Python per-rule config, TLA+ has stop in StopTransition
+    # Python calls it condition_check, TLA+ calls it rule_condition.
+    # Same behavioral concept at different abstraction levels.
+    "rule_condition",    # from process_event's condition_check
 }
 
 
@@ -306,8 +328,10 @@ def analyze_body_semantics(method_name: str, body: str, params: list) -> set[str
     # (append, remove, discard, pop) — not in initialization
     # (self.active_effects = []). Also trigger on the add_effect
     # and prune_effects method names themselves.
+    # Also match list-comprehension filtering (remove_effect).
     if "add_effect" in body or "prune" in body or \
-       re.search(r"active_effects\.(append|remove|discard|pop)", body):
+       re.search(r"active_effects\.(append|remove|discard|pop)", body) or \
+       re.search(r"\[.*for.*in.*self\.active_effects", body):
         tags.add("effect_mgmt")
     
     # Event emission / arrival
@@ -450,11 +474,11 @@ def analyze_operator_semantics(op_name: str, body: str) -> set[str]:
     if "RuleIdx" in body:
         tags.add("rule_match")
 
-    # Action execution: act_rule or act_et are actively being assigned
-    # (primed with EXCEPT or new value), not passively copied.
-    if re.search(r"act_rule' = \[act_rule EXCEPT", body) or \
-       re.search(r"act_rule' = n_active", body) or \
-       re.search(r"act_et' = \[act_et EXCEPT", body):
+    # Action execution: actual rule actions are being set on the effect
+    # arrays. We require n_active to increase (n_active' = n_active + 1)
+    # — effect cleanup in StopTransition/PruneEffects decreases n_active.
+    if re.search(r"act_action' = \[act_action EXCEPT", body) and \
+       re.search(r"n_active' = n_active \+ 1", body):
         tags.add("action_exec")
 
     # Effect management (n_active being actively modified, not type-init).
