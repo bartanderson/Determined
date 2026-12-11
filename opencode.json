@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/qwen36-35b",
+  "model": "local/qwen4-35b",
   "compaction": {
     "auto": true,
     "background": true,
@@ -29,6 +29,31 @@
             "context": 65536,
             "output": 32768 
           } 
+        }
+      }
+    },
+    "local-qwen4": {
+      "name": "Local llama-server qwen4",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { 
+        "baseURL": "http://127.0.0.1:8083/v1" , 
+        "timeout":300000
+      },
+      "models": {
+        "Qwen4-35B-A3B-Q3_K_S.gguf": {
+          "name": "Qwen4 35B A3B (Q3_K_S)",
+          "capabilities": {
+            "tools": true
+          },
+          "body": {
+            "chat_template_kwargs": {
+              "enable_thinking": false
+            }
+          },
+          "limit": {
+            "context": 163840,
+            "output": 32768
+          }
         }
       }
     }

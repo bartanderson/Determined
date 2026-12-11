@@ -51,8 +51,6 @@ _VL_SNAPSHOT     = r"C:\hf_cache\hub\models--Qwen--Qwen3-VL-8B-Thinking-GGUF\sna
 #   agent    -- the model a coding agent (opencode) drives. Text-only MoE with experts on
 #               CPU so it fits an 8 GB card alongside a 32k KV cache. Needs --jinja for
 #               tool calling. Separate port so it never collides with `analysis`.
-#   agent_ctx65k -- same model as `agent` but with -c 65536 for testing larger context.
-#                   Needs --jinja for tool calling. Separate port so it never collides.
 # Only one profile's server fits in VRAM at a time on the 8 GB card.
 _PROFILES: dict[str, dict] = {
     "analysis": {
@@ -63,14 +61,37 @@ _PROFILES: dict[str, dict] = {
         "prefix_no_think": True,
         "chat_kwargs": {},
     },
+    # "agent": {
+    #     "port": 8083,
+    #     "display_name": "Qwen3.6-35B-A3B",
+    #     "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
+    #     "server_args": [
+    #         "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
+    #         "-c", "32768", "-fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
+    #         "-t", "8", "--alias", "qwen36-35b",
+    #     ],
+    #     "prefix_no_think": False,
+    #     "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},
+    # },
     "agent": {
         "port": 8083,
-        "display_name": "Qwen3.6-35B-A3B",
-        "model_path": r"C:\Users\bartl\models\gguf\Qwen3.6-35B-A3B-MTP-IMAT-IQ4_XS-Q8nextn.gguf",
+        "display_name": "Qwen4-35B-A3B",
+        "model_path": r"C:\Users\bartl\models\gguf\Qwen4-35B-A3B-Q3_K_S.gguf",
         "server_args": [
-            "--jinja", "-ngl", "99", "--n-cpu-moe", "99",
-            "-c", "32768", "-fa", "on", "-ncmoe", "30", "-ctk", "q8_0", "-ctv", "q8_0",
-            "-t", "8", "--alias", "qwen36-35b",
+            "--jinja",
+            "-c", "163840",
+            "-fa", "on",
+            "-ctk", "q8_0",
+            "-ctv", "q8_0",
+            "--parallel", "1",
+            "--load-mode", "mmap",
+            "--lazy-mode", "on",
+            "--fit", "on",
+            "-fitc", "163840",
+            "-ub", "2048",
+            "-b", "4096",
+            "--spec-type", "draft-mtp",
+            "--alias", "qwen4-35b",
         ],
         "prefix_no_think": False,
         "chat_kwargs": {"chat_template_kwargs": {"enable_thinking": False}},

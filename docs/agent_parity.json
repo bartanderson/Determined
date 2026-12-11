@@ -32,6 +32,6 @@
   "model_server": {
     "profile": "agent",
     "opencode_provider": "local",
-    "opencode_model": "local/qwen36-35b"
+    "opencode_model": "local/qwen4-35b"
   }
 }

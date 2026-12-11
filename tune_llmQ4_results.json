@@ -1,0 +1,649 @@
+{
+ "model": "C:\\Users\\bartl\\models\\gguf\\Qwen4-35B-A3B-Q3_K_S.gguf",
+ "phase1": [
+  {
+   "label": "base",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 38 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 66.3,
+    "gen_n": 150,
+    "gen": 13.9
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 158.7,
+    "gen_n": 5,
+    "gen": 11.56
+   },
+   "needle_answer": "9320",
+   "needle_ok": true,
+   "long_gen": 11.88,
+   "vram_gb": 7.61,
+   "ram_gb": 13.9
+  },
+  {
+   "label": "base_again",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 35 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 66.1,
+    "gen_n": 150,
+    "gen": 13.47
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 160.6,
+    "gen_n": 5,
+    "gen": 11.65
+   },
+   "needle_answer": "8364",
+   "needle_ok": true,
+   "long_gen": 11.87,
+   "vram_gb": 7.61,
+   "ram_gb": 13.43
+  },
+  {
+   "label": "kv_q4_0",
+   "ctx": 16384,
+   "kv": "q4_0",
+   "extra": [],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 33 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 61.7,
+    "gen_n": 150,
+    "gen": 14.07
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 152.1,
+    "gen_n": 5,
+    "gen": 12.51
+   },
+   "needle_answer": "9229",
+   "needle_ok": true,
+   "long_gen": 12.82,
+   "vram_gb": 7.6,
+   "ram_gb": 15.82
+  },
+  {
+   "label": "kv_k8_v4",
+   "ctx": 16384,
+   "kv": "k8_v4",
+   "extra": [],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 37 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 63.7,
+    "gen_n": 150,
+    "gen": 13.43
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 155.2,
+    "gen_n": 5,
+    "gen": 5.47
+   },
+   "needle_answer": "2141",
+   "needle_ok": true,
+   "long_gen": 5.8,
+   "vram_gb": 7.53,
+   "ram_gb": 14.63
+  },
+  {
+   "label": "kv_iq4_nl",
+   "ctx": 16384,
+   "kv": "iq4_nl",
+   "extra": [],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 36 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 63.6,
+    "gen_n": 150,
+    "gen": 12.95
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 103.1,
+    "gen_n": 5,
+    "gen": 11.26
+   },
+   "needle_answer": "8446",
+   "needle_ok": true,
+   "long_gen": 11.85,
+   "vram_gb": 7.55,
+   "ram_gb": 16.77
+  },
+  {
+   "label": "threads8_16",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "-t",
+    "8",
+    "-tb",
+    "16"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 35 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 61.8,
+    "gen_n": 150,
+    "gen": 13.96
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 163.0,
+    "gen_n": 5,
+    "gen": 11.64
+   },
+   "needle_answer": "3166",
+   "needle_ok": true,
+   "long_gen": 11.93,
+   "vram_gb": 7.55,
+   "ram_gb": 18.49
+  },
+  {
+   "label": "ub1024",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "-ub",
+    "1024"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 35 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 66.3,
+    "gen_n": 150,
+    "gen": 13.81
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 178.5,
+    "gen_n": 5,
+    "gen": 11.38
+   },
+   "needle_answer": "1704",
+   "needle_ok": true,
+   "long_gen": 11.91,
+   "vram_gb": 7.54,
+   "ram_gb": 15.21
+  },
+  {
+   "label": "ub2048",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "-ub",
+    "2048",
+    "-b",
+    "4096"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 35 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 63.1,
+    "gen_n": 150,
+    "gen": 13.83
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 186.7,
+    "gen_n": 5,
+    "gen": 11.57
+   },
+   "needle_answer": "5474",
+   "needle_ok": true,
+   "long_gen": 11.94,
+   "vram_gb": 7.59,
+   "ram_gb": 15.51
+  },
+  {
+   "label": "mtp",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "--spec-type",
+    "draft-mtp"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 42 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 63.5,
+    "gen_n": 150,
+    "gen": 14.38,
+    "draft_n": 215,
+    "draft_accepted": 77
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 156.3,
+    "gen_n": 5,
+    "gen": 11.91,
+    "draft_n": 6,
+    "draft_accepted": 2
+   },
+   "needle_answer": "6696",
+   "needle_ok": true,
+   "long_gen": 16.29,
+   "vram_gb": 7.6,
+   "ram_gb": 14.91
+  },
+  {
+   "label": "fitt512",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "-fitt",
+    "512"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 33 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 64.4,
+    "gen_n": 150,
+    "gen": 13.93
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 161.9,
+    "gen_n": 5,
+    "gen": 11.58
+   },
+   "needle_answer": "2154",
+   "needle_ok": true,
+   "long_gen": 11.9,
+   "vram_gb": 7.52,
+   "ram_gb": 22.63
+  },
+  {
+   "label": "poll_prio",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "--poll",
+    "100",
+    "--prio",
+    "2",
+    "--prio-batch",
+    "2"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 35 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 62.8,
+    "gen_n": 150,
+    "gen": 13.85
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 162.7,
+    "gen_n": 5,
+    "gen": 11.64
+   },
+   "needle_answer": "8055",
+   "needle_ok": true,
+   "long_gen": 11.97,
+   "vram_gb": 7.57,
+   "ram_gb": 16.88
+  },
+  {
+   "label": "combo",
+   "ctx": 16384,
+   "kv": "q8_0",
+   "extra": [
+    "-ub",
+    "1024",
+    "-ub",
+    "2048",
+    "-b",
+    "4096",
+    "--spec-type",
+    "draft-mtp"
+   ],
+   "fill": 4096,
+   "loaded": true,
+   "start": "ready in 37 s",
+   "actual_ctx": 16384,
+   "n_ctx_train": null,
+   "short": {
+    "prompt_n": 64,
+    "pp": 63.4,
+    "gen_n": 150,
+    "gen": 14.45,
+    "draft_n": 215,
+    "draft_accepted": 77
+   },
+   "long": {
+    "prompt_n": 4114,
+    "pp": 183.6,
+    "gen_n": 5,
+    "gen": 11.79,
+    "draft_n": 6,
+    "draft_accepted": 2
+   },
+   "needle_answer": "8623",
+   "needle_ok": true,
+   "long_gen": 16.38,
+   "vram_gb": 7.65,
+   "ram_gb": 14.21
+  }
+ ],
+ "phase2": {
+  "q8_0": [
+   {
+    "label": "ctx_q8_0",
+    "ctx": 16384,
+    "kv": "q8_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": true,
+    "start": "ready in 36 s",
+    "actual_ctx": 16384,
+    "n_ctx_train": null,
+    "short": {
+     "prompt_n": 64,
+     "pp": 63.3,
+     "gen_n": 150,
+     "gen": 14.27,
+     "draft_n": 215,
+     "draft_accepted": 77
+    },
+    "long": {
+     "prompt_n": 4114,
+     "pp": 180.7,
+     "gen_n": 5,
+     "gen": 11.95,
+     "draft_n": 6,
+     "draft_accepted": 2
+    },
+    "needle_answer": "6989",
+    "needle_ok": true,
+    "long_gen": 16.28,
+    "vram_gb": 7.64,
+    "ram_gb": 13.64,
+    "verdict": "pass"
+   },
+   {
+    "label": "ctx_q8_0",
+    "ctx": 32768,
+    "kv": "q8_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": true,
+    "start": "ready in 33 s",
+    "actual_ctx": 32768,
+    "n_ctx_train": null,
+    "short": {
+     "prompt_n": 64,
+     "pp": 63.0,
+     "gen_n": 150,
+     "gen": 14.42,
+     "draft_n": 215,
+     "draft_accepted": 77
+    },
+    "long": {
+     "prompt_n": 4114,
+     "pp": 185.0,
+     "gen_n": 5,
+     "gen": 11.83,
+     "draft_n": 6,
+     "draft_accepted": 2
+    },
+    "needle_answer": "7283",
+    "needle_ok": true,
+    "long_gen": 15.99,
+    "vram_gb": 7.62,
+    "ram_gb": 14.32,
+    "verdict": "pass"
+   },
+   {
+    "label": "ctx_q8_0",
+    "ctx": 65536,
+    "kv": "q8_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": true,
+    "start": "ready in 33 s",
+    "actual_ctx": 65536,
+    "n_ctx_train": null,
+    "short": {
+     "prompt_n": 64,
+     "pp": 62.8,
+     "gen_n": 150,
+     "gen": 14.38,
+     "draft_n": 215,
+     "draft_accepted": 77
+    },
+    "long": {
+     "prompt_n": 4114,
+     "pp": 186.5,
+     "gen_n": 5,
+     "gen": 11.84,
+     "draft_n": 6,
+     "draft_accepted": 2
+    },
+    "needle_answer": "1520",
+    "needle_ok": true,
+    "long_gen": 16.3,
+    "vram_gb": 7.66,
+    "ram_gb": 14.39,
+    "verdict": "pass"
+   },
+   {
+    "label": "ctx_q8_0",
+    "ctx": 131072,
+    "kv": "q8_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": true,
+    "start": "ready in 33 s",
+    "actual_ctx": 131072,
+    "n_ctx_train": null,
+    "short": {
+     "prompt_n": 64,
+     "pp": 63.4,
+     "gen_n": 150,
+     "gen": 14.3,
+     "draft_n": 215,
+     "draft_accepted": 77
+    },
+    "long": {
+     "prompt_n": 4114,
+     "pp": 187.5,
+     "gen_n": 5,
+     "gen": 11.81,
+     "draft_n": 6,
+     "draft_accepted": 2
+    },
+    "needle_answer": "2676",
+    "needle_ok": true,
+    "long_gen": 16.63,
+    "vram_gb": 7.62,
+    "ram_gb": 14.46,
+    "verdict": "pass"
+   },
+   {
+    "label": "ctx_q8_0",
+    "ctx": 262144,
+    "kv": "q8_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": false,
+    "note": "server exited early (see its log) uffer for kv cache | 0.32.657.948 E common_speculative_init_result: failed to create MTP context | 0.32.658.173 E srv    load_model: failed to create MTP context | 0.32.658.710 I srv    operator(): operator(): cleaning up before exit... | 0.32.668.604 E srv  server_run_i: exiting due to model loading error",
+    "verdict": "FAIL: did not load"
+   }
+  ],
+  "q4_0": [
+   {
+    "label": "ctx_q4_0",
+    "ctx": 16384,
+    "kv": "q4_0",
+    "extra": [
+     "-ub",
+     "1024",
+     "-ub",
+     "2048",
+     "-b",
+     "4096",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "fill": 4096,
+    "loaded": true,
+    "start": "ready in 29 s",
+    "actual_ctx": 16384,
+    "n_ctx_train": null,
+    "short": {
+     "prompt_n": 64,
+     "pp": 58.9,
+     "gen_n": 150,
+     "gen": 12.39,
+     "draft_n": 219,
+     "draft_accepted": 75
+    },
+    "long": {
+     "prompt_n": 4114,
+     "pp": 173.1,
+     "gen_n": 5,
+     "gen": 3.86,
+     "draft_n": 6,
+     "draft_accepted": 2
+    },
+    "needle_answer": "6302",
+    "needle_ok": true,
+    "long_gen": 4.94,
+    "vram_gb": 7.62,
+    "ram_gb": 15.88,
+    "verdict": "FAIL: long gen x0.42"
+   }
+  ]
+ },
+ "maximum": null,
+ "noise": 0.03093525179856116,
+ "threshold": 0.06187050359712232,
+ "verdicts": {
+  "kv_q4_0": "gain",
+  "kv_k8_v4": "loss",
+  "kv_iq4_nl": "loss",
+  "threads8_16": "same",
+  "ub1024": "gain",
+  "ub2048": "gain",
+  "mtp": "gain",
+  "fitt512": "same",
+  "poll_prio": "same"
+ },
+ "chosen_flags": [
+  "ub1024",
+  "ub2048",
+  "mtp"
+ ],
+ "chosen_extra": [
+  "-ub",
+  "1024",
+  "-ub",
+  "2048",
+  "-b",
+  "4096",
+  "--spec-type",
+  "draft-mtp"
+ ],
+ "lean_kv": "q4_0"
+}
