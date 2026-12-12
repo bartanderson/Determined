@@ -1,95 +1,160 @@
 # Session Progress Log
 
-**Session Date:** 2026-12-11  
-**Focus:** Encounter System Connectivity Analysis
+**Session Date:** 2026-12-12  
+**Focus:** Rules System Assessment and Implementation Planning
 
 ## Work Completed
 
-### 1. Corpus Analysis ✅
-- Analyzed 1487 implemented functions, 3 stubs, 998 orphaned implementations
-- Identified connectivity-dominant shape (67% orphaned code)
-- Determined focus: wire existing code rather than implement new stubs
+### 1. Rules System Assessment ✅
+- Analyzed existing OG System rules framework
+- Identified gaps in implementation vs framework
+- Created comprehensive assessment document
+- Mapped alignment with existing event/FSM architecture
 
-### 2. FSM Event Flow Tracing ✅
-- Traced FSM event dispatching through application code
-- Identified FSM events: fight, flee, parley, combat_ended
-- Found FSM infrastructure works in tests but events orphaned in production
-
-### 3. Event System Analysis ✅
-- Mapped event emitters (FSM builtins, AdjudicationEngine, WorldController)
-- Mapped event consumers (ContextBuilder, VisualManager)
-- Identified gaps: no combat system, missing event consumers
-
-### 4. Documentation Created ✅
-- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Comprehensive system analysis
-- `docs/SESSION_PROGRESS.md` - This progress log
+### 2. Documentation Created ✅
+- `docs/RULES_SYSTEM_ASSESSMENT.md` - Complete rules gap analysis
+- Updated `docs/SESSION_PROGRESS.md` - This progress log
 
 ## Current State
 
-**Repository:** dj2 (work repository)  
-**Branch:** feat/encounter-fsm-connectivity  
-**Status:** Analysis complete, ready to implement
+**Repository:** Determined (main branch)  
+**Status:** Assessment complete, ready to implement
 
 ## Key Findings
 
-### Critical Gap: Combat System
-- FSM transitions to `resolving_fight` but never receives `combat_ended`
-- No combat resolution loop exists
-- FSM gets stuck in `resolving_fight` state forever
+### What Exists (Framework & Data)
+- ✅ OG System rules framework (og_system/*.json)
+- ✅ Character system (world/character.py)
+- ✅ Authority system (world/authority_system.py)
+- ✅ Event system (world/event_log.py)
+- ✅ FSM infrastructure (world/fsm/)
+- ✅ Monster data (og_system/06_monsters.json)
+- ✅ Encounter system (og_system/07_encounter.json)
 
-### Event Consumer Gaps
-- Events emitted but no systems subscribe for side effects
-- ContextBuilder reads events (good) but doesn't act on them
-- Combat, narrative, quest systems not registered as consumers
+### What's Missing (Implementation)
+- ❌ Combat resolution loop
+- ❌ Action resolution (skill checks, saves)
+- ❌ Roll oracles (random encounters, loot, events)
+- ❌ Consequence tracking
+- ❌ Character persona system
+- ❌ Time and faction simulation
+- ❌ Simulation harness for testing
 
-### FSM Integration Incomplete
-- `GenericFSM.handle_input()` only handles fight/flee/parley
-- No mechanism to send `combat_ended` when combat finishes
-- Missing integration between combat system and FSM
+### Critical Gaps
+1. **Combat System** - Encounters cannot be resolved
+2. **Action Resolution** - Skills have no mechanical effect
+3. **Roll Oracles** - World feels static and unresponsive
 
-## Next Actions
+## Implementation Plan
 
-1. **Implement Combat System** (Priority: Critical)
+### Phase 1: Core Mechanics (Critical)
+1. **Combat System** (2-3 sessions)
    - Create `world/combat_system.py`
-   - Implement combat resolution loop
-   - Emit `combat_ended` when combat completes
+   - Implement turn-based combat loop
    - Wire into FSM and AdjudicationEngine
 
-2. **Register Event Consumers** (Priority: High)
-   - Add narrative system listeners
-   - Add quest system listeners
-   - Register combat system as consumer
+2. **Action Resolution** (1-2 sessions)
+   - Create `world/action_resolver.py`
+   - Implement skill checks, saves, contested checks
+   - Wire into AuthoritySystem
 
-3. **Complete FSM Integration** (Priority: High)
-   - Handle `combat_ended` in AdjudicationEngine
-   - Transition FSM to `completed` state
-   - Clean up FSM when combat ends
+3. **Roll Oracles** (1-2 sessions)
+   - Create `world/oracles.py`
+   - Implement random encounter/loot/event tables
+   - Integrate with encounter generator
+
+### Phase 2: Story & Consequences (High Priority)
+4. **Character Persona System** (2-3 sessions)
+   - Create `world/character_persona.py`
+   - Implement persona-driven simulated characters
+   - Enable automated playtesting
+
+5. **Consequence Tracking** (2-3 sessions)
+   - Extend `world/consequence_engine.py`
+   - Implement unpaid choice tracking
+   - Add faction reputation changes
+
+6. **Time & Faction Simulation** (2-3 sessions)
+   - Create `world/time_system.py`
+   - Implement time progression
+   - Add faction actions and world events
+
+### Phase 3: Balance & Testing (Medium Priority)
+7. **Simulation Harness** (2-3 sessions)
+   - Create `tools/simulation_harness.py`
+   - Implement automated playtesting
+   - Collect balance metrics
+
+## Design Principles
+
+### Simple to Adjudicate
+- Old school flavor: d20 + modifier vs TN
+- Roll oracles for random outcomes
+- Clear consequences from every action
+
+### Story-Rich
+- Consequences from decisions
+- Factions with goals and reactions
+- Time progression and world events
+- Character lives, backstories, secrets
+
+### Simulation-Driven Balance
+- Persona-driven testing
+- Automated playtesting
+- Iterative tuning based on data
+
+### Player Agency
+- Choices matter with lasting impact
+- Multiple solutions (combat, social, stealth)
+- Creative problem-solving support
 
 ## Decisions Made
 
-- **Focus:** Connectivity over implementation - wire existing code first
 - **Approach:** Incremental - build and test each component
-- **Priority:** Combat system is most critical missing piece
-- **Strategy:** Create persistent docs to track progress across sessions
+- **Priority:** Core mechanics first (combat, action resolution, oracles)
+- **Strategy:** Use simulation to test and balance rules
+- **Alignment:** Fit with existing event/FSM architecture
+- **Documentation:** Create persistent docs to track progress
 
-## Files Created/Modified
+## Files Created
 
-### Created:
-- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md`
-- `docs/SESSION_PROGRESS.md` (this file)
+### New Documents:
+- `docs/RULES_SYSTEM_ASSESSMENT.md` - Comprehensive rules gap analysis
+- `docs/SESSION_PROGRESS.md` (this file) - Progress tracking
 
-### Analyzed (not modified):
-- `world/fsm/builtins.py`
-- `world/adjudication_engine.py`
-- `world/context_builder.py`
-- `world/event_log.py`
-- `config/fsms/encounter.json`
-- `config/events/initial_events.json`
+### Existing Documents Updated:
+- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Created in previous session
+- `docs/session-context.md` - Updated with new priorities
 
 ## Notes for Next Session
 
-- Review `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` for full context
-- Start with combat system implementation
+- Review `docs/RULES_SYSTEM_ASSESSMENT.md` for full context
+- Start with Phase 1: Core mechanics (combat system)
 - Use `determined_query` for readiness checks before coding
 - Update this log as work progresses
 - Commit changes incrementally with clear messages
+
+## Alignment Check
+
+### Does This Fit Your Vision?
+
+**Your Goals:**
+- ✅ Simple to adjudicate (old school flavor)
+- ✅ Roll-oracle driven mechanics
+- ✅ Story-rich consequences
+- ✅ Faction and monster behavior
+- ✅ Time progression
+- ✅ Character lives and decisions matter
+
+**Our Approach:**
+- ✅ Build on existing OG System framework
+- ✅ Incremental implementation with testing
+- ✅ Simulation-driven balance
+- ✅ Event-driven architecture alignment
+- ✅ FSM-based state management
+
+**Next Steps:**
+- Review assessment and confirm priorities
+- Start with combat system (most critical gap)
+- Build incrementally and test each component
+- Use personas to simulate and test balance
