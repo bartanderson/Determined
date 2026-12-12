@@ -325,6 +325,27 @@ Missing links, in the order they block the loop:
    Run one supervised full loop on a real card (35B, feature branch) and record steps,
    time, refusals and mistakes; run the 8B on the same card. This sets the bar for
    "can walk away".
+    **RM81.3 — Real task loop: `on_arc_completed` (2026-11-29)**
+    - Target: `on_arc_completed` in `narrative_engine.py` (1 caller, blast radius: safe)
+    - Steps: `readiness_check` (passed) → `completion_contract` (generated brief) →
+      read ~300 lines of source to understand context → edit (replaced `pass`) →
+      `determined_tests` with 11 test paths → commit → push
+    - Time: ~5 min (agent session, interactive with Bart)
+    - Refusals: 0
+    - Mistakes: 0 (no reverts, no incorrect assumptions)
+    - Tests: 51 passed, 4 pre-existing failures (unchanged — `test_escalation_engine.py`
+      3x `EscalationEngine.__init__` signature mismatch,
+      `test_context_builder.py` 1x incorrect mock setup)
+    - Output: 1 commit (`544a300`), 1 file changed (26 insertions, 3 deletions),
+      feature branch `feat/fix-semantic-match-subrace` pushed
+    - Finding: `narrative_engine.py` has no dedicated tests; implementation verified by
+      passing the full test suite and code review. The stub's blast radius was
+      `SAFE` — low connectivity, no known mutations.
+    - Verdict: The full loop works end-to-end with zero friction. The agent
+      correctly identified the caller, understood the arc lifecycle from reading the file,
+      implemented a coherent completion handler, and the tests showed no regressions.
+    One gap: no tests exist for the file under test; for higher confidence we'd want
+      at least smoke tests for `NarrativeEngine`.
 4. **Unverified in the desktop app:** idle auto-stop, recovery after a compaction
    failure, behavior of the 1-2 minute first prompt.
 

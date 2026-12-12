@@ -556,8 +556,15 @@ export default Plugin.define({
               targets.push([full, ...node].join("::"))
             }
             // Bytecode and the pytest cache would dirty the work repo's tree.
+            // Use the work repo's own venv Python if it has one, else fall back to
+            // the main repo's venv Python (or "python" on PATH).
+            const repoPy = existsSync(join(root, "Scripts", "python.exe"))
+              ? join(root, "Scripts", "python.exe")
+              : existsSync(join(root, ".venv", "Scripts", "python.exe"))
+                ? join(root, ".venv", "Scripts", "python.exe")
+                : py
             const r = await runProc(
-              py,
+              repoPy,
               ["-m", "pytest", ...targets, "-q", "--tb=short", "--maxfail=10", "-p", "no:cacheprovider"],
               c?.signal,
               180000,
