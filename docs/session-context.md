@@ -140,6 +140,27 @@
    - Update documentation to reflect current state
    - Archive old session context files
 
+### Priority 4: Encounter System Completion (NEW - 2026-12-12)
+1. **Implement Combat System** (CRITICAL)
+   - Create `world/combat_system.py` with combat resolution loop
+   - Implement damage calculation and HP tracking
+   - Emit `combat_ended` event when combat completes
+   - Wire into FSM and AdjudicationEngine
+
+2. **Register Event Consumers**
+   - Add narrative system listeners for encounter events
+   - Add quest system listeners for encounter outcomes
+   - Register combat system as event consumer
+
+3. **Complete FSM Integration**
+   - Handle `combat_ended` in AdjudicationEngine.process()
+   - Transition FSM from `resolving_fight` to `completed`
+   - Clean up FSM when combat ends
+
+**Analysis Documents:**
+- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Comprehensive system analysis and gaps
+- `docs/SESSION_PROGRESS.md` - Progress tracking log
+
 ### Priority 3: Dungeon Integration (When World System is Functional)
 - Integrate dungeon_neo subsystem into the main application
 - Wire dungeon discovery into world exploration
@@ -165,6 +186,7 @@
 2. **Complete formal verification integration** - Connect formal verification tools to existing AuthoritySystem infrastructure
 3. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
 4. **Continue world system functionality** - Character creation, encounters, equipment, quests, navigation, lore
+5. **NEW: Encounter System Completion** - Implement combat system, register event consumers, complete FSM integration (see docs/ENCOUNTER_SYSTEM_ANALYSIS.md)
 
 ## Recent decisions
 
