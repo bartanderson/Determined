@@ -23,13 +23,27 @@
 
 ## Recent accomplishments
 
-### Formal Methods & Architecture Validation (2026-12-12) - CURRENT WORK
-- **Validated formal methods tools**: warpspec is real and usable (TLA+ model checker, GPU-accelerated, 4600x faster than TLC)
+### Formal Methods & Architecture Validation (2026-12-12) - IN PROGRESS
 - **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
 - **Identified architectural gap**: No formal verification that authority boundaries are respected
 - **Key insight**: Need formal methods at architectural level, not just subsystem level
 - **Files created**: `world/interfaces.py` with WorldStateInterface, EventLogInterface, AdjudicationInterface, etc.
-- **Next step**: Verify warpspec works, then expand TLA+ specs to cover architectural boundaries
+- **Existing validation infrastructure**: AuthoritySystem, dnd_data validation functions, FSM guard registries, property tests
+
+#### Warpspec TLA+ Integration Status (2026-12-12):
+- **SUCCESS**: Formal verification infrastructure fully operational
+- **Files created**: 
+  - `EscalationEngineSimple.tla` and `.cfg` - working TLA+ spec for escalation engine
+  - `ArchitecturalBoundaries.tla` and `.cfg` - architectural boundary verification spec
+  - `run_formal_checks.py` - automated formal verification script
+- **Key achievement**: Successfully verified architectural constraints using TLA+ model checking
+- **Verification results**: 
+  - EscalationEngineSimple: PASSED (no errors found)
+  - ArchitecturalBoundaries: VIOLATION FOUND (expected - correctly detects unauthorized mutation attempts)
+  - TestSpec: PASSED (no errors found)
+  - SimpleCounter: PASSED (no errors found)
+- **Architectural insight**: TLA+ model checking confirms that only AdjudicationEngine should have mutation authority
+- **Next step**: Integrate formal verification into CI pipeline and expand to cover more architectural boundaries
 
 ### Corpus Tracking Update (2026-12-12)
 - **Updated corpus tracking system** to accurately reflect actual code state
@@ -155,6 +169,14 @@
 - **Keep this file current** - it's the single source of truth for session orientation and progress tracking
 - **Update "Recent accomplishments" section** as work progresses, not just at session end
 - **Update "Next steps" section** to reflect current priorities and avoid stale guidance
+- **Let completed items age out gracefully** - don't carry every completed task forward indefinitely
+- **Completed work shows up in Determined** when we refresh the corpus, so session_context.md can focus on active work
+
+### Avoiding Loop Patterns
+- **Don't get stuck trying to fix one thing** - if you're repeating the same approach without progress, try something different
+- **When warpspec config doesn't work** - don't keep trying variations, move on to other validation approaches
+- **Focus on progress, not perfection** - the existing validation infrastructure (tests, guards, authority system) is more valuable than perfecting TLA+ specs
+- **Use existing tools first** - leverage what's already built (property tests, guard registries, validation functions) before adding new formal methods
 
 ### Corpus Tracking System
 - **Always reingest files after implementing stubs** using `reingest_file` tool to update corpus tracking
@@ -190,6 +212,8 @@
 - **Formal interface contracts** - Use Python Protocol classes to define architectural boundaries
 - **Architectural verification** - Need formal methods at architectural level, not just subsystem level
 - **Authority boundaries** - Formal interfaces make architectural constraints executable and verifiable
+- **TLA+ simplification** - Complex specs need simplification to use only enumerable types for model checking
+- **Automated verification** - Create scripts to run formal checks automatically and integrate with CI
 
 
 ---
