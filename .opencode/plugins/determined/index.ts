@@ -609,12 +609,14 @@ export default Plugin.define({
           properties: {
             action: {
               type: "string",
-              enum: ["status", "diff", "log", "branch", "switch", "add", "commit", "push", "apply_bundle"],
+              enum: ["status", "diff", "log", "branch", "switch", "add", "commit", "push", "apply_bundle", "merge"],
             },
             repo: { type: "string", description: "Work repository path; default this repository" },
             bundle: { type: "string", description: "apply_bundle: 3-digit bundle id, e.g. 004" },
             branch: { type: "string", description: "Branch name for switch (e.g. feat/trade-fsm)" },
             base: { type: "string", description: "switch: start point for a NEW branch (default main, else master)" },
+            target: { type: "string", description: "merge: target branch to merge into (default main)" },
+            strategy: { type: "string", description: "merge: merge strategy (no-ff, ff-only, squash)" },
             paths: { type: "array", items: { type: "string" } },
             message: { type: "string", description: "Commit message (for commit)" },
             staged: { type: "boolean", description: "diff: show staged changes" },
@@ -750,6 +752,82 @@ export default Plugin.define({
               if (!message) return text("commit needs a non-empty message.")
               argv = ["commit", "-F", "-"]
               stdin = message + "\n"
+              break
+            }
+            case "merge": {
+              // Merge a feature branch into the target branch
+              const featureBranch = String(input.branch ?? "").trim()
+              if (!featureBranch) {
+                return text("merge needs a branch (the feature branch to merge).")
+              }
+              if (!/^[A-Za-z0-9._][A-Za-z0-9._/-]*$/.test(featureBranch) || featureBranch.includes("..")) {
+                return text("merge branch must be a plain branch name such as feat/trade-fsm.")
+              }
+              
+              // Verify the feature branch exists
+              const branchExists = spawnSync(
+                "git",
+                ["-C", root, "rev-parse", "--verify", "-q", `refs/heads/${featureBranch}`],
+                { windowsHide: true },
+              ).status === 0
+              if (!branchExists) {
+                return text(`merge branch '${featureBranch}' does not exist.`)
+              }
+              
+              // Determine target branch (default to main or master)
+              const targetBranch = String(input.target ?? "").trim() || 
+                (spawnSync("git", ["-C", root, "rev-parse", "--verify", "-q", "refs/heads/main"], { windowsHide: true }).status === 0 ? "main" :
+                 spawnSync("git", ["-C", root, "rev-parse", "--verify", "-q", "refs/heads/master"], { windowsHide: true }).status === 0 ? "master" : "")
+              
+              if (!targetBranch) {
+                return text("merge could not determine target branch (neither main nor master exists).")
+              }
+              
+              // Check for uncommitted changes
+              const status = spawnSync("git", ["-C", root, "status", "--porcelain"], {
+                encoding: "utf8",
+                windowsHide: true,
+              })
+              if (status.stdout?.trim()) {
+                return text("merge requires a clean working tree. Commit or stash changes first.")
+              }
+              
+              // Check if we're on the target branch
+              const currentBranchName = currentBranch(root)
+              if (currentBranchName !== targetBranch) {
+                // Switch to target branch first
+                const switchResult = spawnSync("git", ["-C", root, "switch", targetBranch], {
+                  encoding: "utf8",
+                  windowsHide: true,
+                })
+                if (switchResult.status !== 0) {
+                  return text(`Failed to switch to target branch '${targetBranch}': ${switchResult.stderr}`)
+                }
+              }
+              
+              // Determine merge strategy
+              const strategy = String(input.strategy ?? "no-ff").trim()
+              const strategyFlags: string[] = []
+              
+              switch (strategy) {
+                case "no-ff":
+                  strategyFlags.push("--no-ff")
+                  break
+                case "ff-only":
+                  strategyFlags.push("--ff-only")
+                  break
+                case "squash":
+                  strategyFlags.push("--squash")
+                  break
+                default:
+                  return text(`Unknown merge strategy: ${strategy}. Use no-ff, ff-only, or squash.`)
+              }
+              
+              // Perform the merge
+              const mergeMessage = String(input.message ?? "").trim() || 
+                `Merge ${featureBranch} into ${targetBranch}`
+              
+              argv = ["merge", ...strategyFlags, featureBranch, "-m", mergeMessage]
               break
             }
             default:

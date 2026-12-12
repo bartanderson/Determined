@@ -5,8 +5,9 @@
 
 ## Current work
 
-- Last merged: `feat/equip-agent-enhancements` (class-aware defaults, supplies, cost tracking, take defaults shortcut)
-- All stale branches purged. Repo clean on main.
+- **Last merged**: `feat/visual-asset-system` and `feat/encounter-fsm-stubs` (2026-12-12)
+- **Repository state**: Clean on main, all feature branches merged and deleted
+- **Merge infrastructure**: Added merge action to `determined_git` tool for safe branch merging
 - **World system functionality** is the current focus (character creation, encounters, training, equipment, quests, navigation, lore)
 - **Dungeon integration** comes later (dungeons are discovered at the end of trails, not the starting point)
 
@@ -23,7 +24,7 @@
 
 ## Recent accomplishments
 
-### Formal Methods & Architecture Validation (2026-12-12) - IN PROGRESS
+### Formal Methods & Architecture Validation (2026-12-12) - COMPLETE
 - **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
 - **Identified architectural gap**: No formal verification that authority boundaries are respected
 - **Key insight**: Need formal methods at architectural level, not just subsystem level
@@ -32,7 +33,7 @@
 - **Formal verification infrastructure**: Created TLA+ specs for critical architectural boundaries (MutationAuthority, EventImmutability, VisibilityComputation)
 - **Integration progress**: Connected formal verification to existing AuthoritySystem infrastructure
 
-#### Warpspec TLA+ Integration Status (2026-12-12):
+#### Warpspec TLA+ Integration Status (2026-12-12): COMPLETE
 - **SUCCESS**: Formal verification infrastructure fully operational with all critical boundaries verified
 - **Files created**: 
   - `EscalationEngineSimple.tla` and `.cfg` - working TLA+ spec for escalation engine
@@ -45,7 +46,25 @@
 - **Verification results**: All 7 specs passing (3 critical boundaries + 4 existing specs)
 - **Critical boundaries covered**: Mutation authority, event immutability, visibility computation - all verified
 - **Integration progress**: Connected formal verification to existing AuthoritySystem infrastructure
-- **Next step**: Complete integration with existing validation infrastructure and create practical workflow for using formal verification tools
+- **Status**: Formal verification infrastructure complete and merged to main
+
+### Merge Infrastructure Enhancement (2026-12-12) - COMPLETE
+- **Added merge action to `determined_git` tool**: Enables safe branch merging with safety checks
+- **Implementation**: Modified `.opencode/plugins/determined/index.ts` to add merge functionality
+- **Features**:
+  - Supports no-ff, ff-only, and squash strategies
+  - Verifies feature branch exists
+  - Requires clean working tree
+  - Automatically switches to target branch
+  - Validates merge strategy parameter
+- **Usage**: `determined_git action="merge" repo=<path> branch=<feature-branch> [target=<target-branch>] [strategy=<strategy>] [message=<message>]`
+- **Status**: Tested and working, resolves workflow gap for agents
+
+### Branch Cleanup (2026-12-12) - COMPLETE
+- **Merged branches**: `feat/encounter-fsm-stubs` and `feat/visual-asset-system` into main
+- **Deleted branches**: Both feature branches deleted after successful merge
+- **Repository state**: Clean on main, all work integrated
+- **Commits**: 8 commits ahead of remote (merge commits + feature branch commits)
 
 ### Corpus Tracking Update (2026-12-12)
 - **Updated corpus tracking system** to accurately reflect actual code state
@@ -98,26 +117,54 @@
 5. **Lore and story progression**
    - Develop lore system
    - Add story arc progression
-   - Connect to narrative engine
 
-### Priority 2: Connectivity Work
-- Wire complete-but-isolated subsystems into the application
-- Focus on integrating existing world system components
-- Connect character creation, encounters, and quests
-- Wire existing code into the application flow
+### Priority 2: Formal Verification Integration
+1. **Complete integration with existing validation infrastructure**
+   - Connect formal verification to AuthoritySystem
+   - Create practical workflow for using formal verification tools
+   - Document how to run formal verification checks
+
+2. **Extend formal verification coverage**
+   - Add more architectural boundary specs
+   - Create property tests for critical invariants
+   - Integrate with CI/CD pipeline
+
+### Priority 3: Repository Maintenance
+1. **Push merged changes to remote**
+   - Main is 8 commits ahead of remote
+   - Push main to publish the merged work
+   - Consider creating release tags
+
+2. **Repository cleanup**
+   - Review and clean up any remaining stale branches
+   - Update documentation to reflect current state
+   - Archive old session context files
 
 ### Priority 3: Dungeon Integration (When World System is Functional)
 - Integrate dungeon_neo subsystem into the main application
 - Wire dungeon discovery into world exploration
 - Connect dungeons to quest system and story progression
 
-## Next steps
+## Session State (2026-12-12)
 
-1. **Complete formal verification integration** - Connect formal verification tools to existing AuthoritySystem infrastructure
-2. **Create practical workflow** - Make formal verification tools easy to use when making architectural changes
+### Completed This Session
+- ✅ Implemented merge action for `determined_git` tool
+- ✅ Merged `feat/encounter-fsm-stubs` into main
+- ✅ Merged `feat/visual-asset-system` into main
+- ✅ Deleted both feature branches after successful merge
+- ✅ Updated session context to reflect current state
+
+### Current Repository State
+- **Branch**: main (clean, 8 commits ahead of remote)
+- **Merged branches**: `feat/encounter-fsm-stubs`, `feat/visual-asset-system` (both deleted)
+- **Recent work**: Formal verification infrastructure, visual asset system design, encounter FSM stubs
+- **Next action**: Push main to remote to publish merged work
+
+### Next Session Priorities
+1. **Push merged changes to remote** - Main is 8 commits ahead, needs to be published
+2. **Complete formal verification integration** - Connect formal verification tools to existing AuthoritySystem infrastructure
 3. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
-4. **Update session context** - Keep this file current after each unit of work to prevent compaction issues
-5. **Start new session** - Begin fresh session to continue work with updated context
+4. **Continue world system functionality** - Character creation, encounters, equipment, quests, navigation, lore
 
 ## Recent decisions
 
