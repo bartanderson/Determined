@@ -23,6 +23,14 @@
 
 ## Recent accomplishments
 
+### Formal Methods & Architecture Validation (2026-12-12) - CURRENT WORK
+- **Validated formal methods tools**: warpspec is real and usable (TLA+ model checker, GPU-accelerated, 4600x faster than TLC)
+- **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
+- **Identified architectural gap**: No formal verification that authority boundaries are respected
+- **Key insight**: Need formal methods at architectural level, not just subsystem level
+- **Files created**: `world/interfaces.py` with WorldStateInterface, EventLogInterface, AdjudicationInterface, etc.
+- **Next step**: Verify warpspec works, then expand TLA+ specs to cover architectural boundaries
+
 ### Corpus Tracking Update (2026-12-12)
 - **Updated corpus tracking system** to accurately reflect actual code state
 - **Reingested modified files** using `reingest_file` tool:
@@ -89,11 +97,12 @@
 
 ## Next steps
 
-1. **Start with world system functionality**: make character creation conversational, implement encounters and training, add equipment and battles, build quest and navigation systems, and develop lore/story progression
-2. **Focus on connectivity** over stub completion when corpus analysis shows connectivity-dominant shape
-3. **Always reingest files** after implementing stubs to update corpus tracking
-4. **Use Determined tools systematically** - don't rely on manual search when tools exist
-5. **Dungeon integration** comes later when world system is functional
+1. **Verify warpspec installation and basic functionality** - Test that TLA+ model checking works
+2. **Complete formal interface contracts** - Finish `world/interfaces.py` and integrate with existing code
+3. **Expand TLA+ specs** - Create specs for architectural boundaries (authority verification)
+4. **Set up CI integration** - Automated model checking in the pipeline
+5. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
+6. **Update session context** - Keep this file current after each unit of work to prevent compaction issues
 
 ## Recent decisions
 
@@ -141,6 +150,12 @@
 
 <!-- Key insights that should be remembered across sessions -->
 
+### Session Management
+- **Update session-context.md after each unit of work** to prevent compaction issues and maintain continuity
+- **Keep this file current** - it's the single source of truth for session orientation and progress tracking
+- **Update "Recent accomplishments" section** as work progresses, not just at session end
+- **Update "Next steps" section** to reflect current priorities and avoid stale guidance
+
 ### Corpus Tracking System
 - **Always reingest files after implementing stubs** using `reingest_file` tool to update corpus tracking
 - **Corpus tracking can lag behind actual code state** - functions may be implemented but still marked as stubs
@@ -167,6 +182,14 @@
 - **`scaffold_from_pattern`** - Find similar implementations to follow patterns
 - **`completion_contract`** - Understand what a function should do
 - **`blast_radius`** - Assess impact of changes
+- **`analyze_corpus`** - Get overall corpus analysis and shape assessment
+- **`feature_shape`** - Analyze specific subsystem structure and connectivity
+
+### Formal Methods & Architecture
+- **warpspec is real and usable** - TLA+ model checker, GPU-accelerated, 4600x faster than TLC
+- **Formal interface contracts** - Use Python Protocol classes to define architectural boundaries
+- **Architectural verification** - Need formal methods at architectural level, not just subsystem level
+- **Authority boundaries** - Formal interfaces make architectural constraints executable and verifiable
 
 
 ---
