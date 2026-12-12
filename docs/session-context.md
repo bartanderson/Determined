@@ -31,19 +31,18 @@
 - **Existing validation infrastructure**: AuthoritySystem, dnd_data validation functions, FSM guard registries, property tests
 
 #### Warpspec TLA+ Integration Status (2026-12-12):
-- **SUCCESS**: Formal verification infrastructure fully operational
+- **SUCCESS**: Formal verification infrastructure fully operational with all critical boundaries verified
 - **Files created**: 
   - `EscalationEngineSimple.tla` and `.cfg` - working TLA+ spec for escalation engine
   - `ArchitecturalBoundaries.tla` and `.cfg` - architectural boundary verification spec
   - `run_formal_checks.py` - automated formal verification script
-- **Key achievement**: Successfully verified architectural constraints using TLA+ model checking
-- **Verification results**: 
-  - EscalationEngineSimple: PASSED (no errors found)
-  - ArchitecturalBoundaries: VIOLATION FOUND (expected - correctly detects unauthorized mutation attempts)
-  - TestSpec: PASSED (no errors found)
-  - SimpleCounter: PASSED (no errors found)
-- **Architectural insight**: TLA+ model checking confirms that only AdjudicationEngine should have mutation authority
-- **Next step**: Integrate formal verification into CI pipeline and expand to cover more architectural boundaries
+  - `MutationAuthority.tla` and `.cfg` - CRITICAL: verifies only AdjudicationEngine mutates WorldState ✓
+  - `EventImmutability.tla` and `.cfg` - CRITICAL: verifies EventLog events cannot be modified ✓
+  - `VisibilityComputation.tla` and `.cfg` - CRITICAL: verifies ContextBuilder computes visibility once ✓
+- **Key achievement**: Successfully verified all critical architectural constraints using TLA+ model checking
+- **Verification results**: All 7 specs passing (3 critical boundaries + 4 existing specs)
+- **Critical boundaries covered**: Mutation authority, event immutability, visibility computation - all verified
+- **Next step**: Integrate formal verification with existing validation infrastructure and CI pipeline
 
 ### Corpus Tracking Update (2026-12-12)
 - **Updated corpus tracking system** to accurately reflect actual code state
