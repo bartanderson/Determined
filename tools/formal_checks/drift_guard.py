@@ -22,17 +22,36 @@ from typing import Any
 
 
 # ---------------------------------------------------------------------------
-# TLA+ parser ΓÇö extracts operators with parameters, variables, invariants
+# TLA+ parser — extracts operators with parameters, variables, invariants
 # ---------------------------------------------------------------------------
 
 def _extract_operator_body(text: str, name: str) -> str | None:
-    """Extract the body of an operator definition (multiline)."""
-    # Matches `Name == \n  ...` until next top-level definition
-    pattern = rf"^{re.escape(name)}\s*==\s*\n(.*?)(?=\n^\w+\s*==|\Z)"
+    """Extract the body of an operator definition (multiline).
+
+    Stops at the next top-level operator definition (Name ==) or at a
+    TLA+ comment block (* ... *) that precedes the next operator.
+    Trailing comments from subsequent operators are stripped.
+    """
+    # Matches `Name == \n  ...` until next top-level definition or Z
+    pattern = rf"^{re.escape(name)}\s*==\s*\n(.*?)(?=\Z)"
     m = re.search(pattern, text, re.MULTILINE | re.DOTALL)
-    if m:
-        return m.group(1)
-    return None
+    if not m:
+        return None
+
+    body = m.group(1)
+
+    # Stop at the next operator definition line (Name ==)
+    next_op = re.search(r"\n(?:^\w+\s*==)", body, re.MULTILINE)
+    if next_op:
+        body = body[: next_op.start()]
+
+    # Strip trailing comment blocks that belong to the next operator
+    # (e.g. "(* ProcessEvent: iterate over rules *)").
+    # Match complete (* ... *) blocks, including surrounding whitespace
+    # and newlines, only at the end of the string.
+    body = re.sub(r"(\n\(\*.*?\*\))+$", "", body, flags=re.MULTILINE | re.DOTALL)
+
+    return body
 
 
 def _extract_tla_params(body: str) -> list[str]:
@@ -133,7 +152,7 @@ def read_spec(path: Path) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Python parser ΓÇö extracts method signatures and bodies from EscalationEngine
+# Python parser — extracts method signatures and bodies from EscalationEngine
 # ---------------------------------------------------------------------------
 
 def _extract_class_body(text: str, class_name: str) -> str:
@@ -223,41 +242,32 @@ def analyze_python(path: Path) -> dict:
 # semantic tags from the mapped methods and compares the union.
 #
 # Delegation groups (operator -> [python methods]):
-#   ProcessEvent -> [process_event]
+#   ProcessEvent -> [process_event, add_effect]
 #     process_event handles: depth_guard, condition_check, rule_match,
 #       action_exec, stop_on_match, world_context
+#     add_effect handles: effect_mgmt
+#   StopTransition -> [remove_effect]
+#     remove_effect handles: effect_mgmt (cleanup)
 #   Init -> [load_rules, __init__]
 #     load_rules handles: priority_sort (rules ordered by priority)
 #     __init__ handles: state initialization (n_pending, n_active, depth, etc.)
 #   EventArrival -> [emit_event]
 #     emit_event handles: event_arrival (new events entering system)
-#   AddEffect -> [add_effect, get_active_effects]
-#     add_effect handles: effect_mgmt (creation)
-#     get_active_effects is a query helper (effect_mgmt is benign)
-#   RegisterAction -> [register_action]
-#     register_action handles: action_exec (registration API, not execution)
-#   RemoveEffect -> [remove_effect]
-#     remove_effect handles: effect_mgmt (removal/cleanup)
-#   PruneEffects -> [prune_effects]
-#     prune_effects handles: effect_mgmt (maintenance)
-#   CascadeEvent -> (internal to ProcessEvent, no direct Python method)
-#   LoadRules -> [load_rules] (already mapped to Init)
 #
-# Methods not in this map (benign extras ΓÇö not flagged as drift):
-#   _event_to_eval_dict, _eval_condition, _get_world_facade ΓÇö helper methods
+# Methods not in this map (benign extras — not flagged as drift):
+#   _event_to_eval_dict, _eval_condition, _get_world_facade — helper methods
+#   get_active_effects, prune_effects — state queries/helpers
+#   register_action — registration API (not modeled in TLA+)
 METHOD_TO_OPERATOR = {
     "process_event": "ProcessEvent",
     "load_rules": "Init",
     "emit_event": "EventArrival",
-    "add_effect": "AddEffect",
-    "get_active_effects": "AddEffect",
-    "register_action": "RegisterAction",
-    "remove_effect": "RemoveEffect",
-    "prune_effects": "PruneEffects",
+    "add_effect": "ProcessEvent",
+    "remove_effect": "StopTransition",
     "__init__": "Init",
 }
 
-# Tags that are benign Python implementation details ΓÇö never flag SPEC_MISSING
+# Tags that are benign Python implementation details — never flag SPEC_MISSING
 # for these since the TLA+ spec intentionally abstracts them away.
 BENIGN_EXTRA_TAGS = {
     # Abstraction gaps (TLA+ intentionally omits these)
@@ -265,14 +275,20 @@ BENIGN_EXTRA_TAGS = {
     "event_arrival",
     # Helper/utility methods whose tags are already covered by the main
     # delegation group.  E.g. _eval_condition also says "condition_check"
-    # but the behavioral check is in process_event ΓåÆ ProcessEvent.
+    # but the behavioral check is in process_event → ProcessEvent.
     # Similarly: get_active_effects + effect_mgmt is a query/helper, not
     # an effect-creation mutation; register_action is API wiring, not
     # the action execution itself; prune_effects is a maintenance helper.
     "condition_check",   # from _eval_condition (already in process_event)
     "effect_mgmt",       # from get_active_effects, prune_effects
-    "action_exec",       # from register_action (registration API, not execution)
+    "action_exec",       # from register_action (already in process_event)
+    # Per-rule stop_on_match is Python's granularity of the TLA+ stop
+    # variable (set in StopTransition). Different level of detail, same
+    # underlying concept — suppress to avoid cross-granularity noise.
     "stop_on_match",     # Python per-rule config, TLA+ has stop in StopTransition
+    # Python calls it condition_check, TLA+ calls it rule_condition.
+    # Same behavioral concept at different abstraction levels.
+    "rule_condition",    # from process_event's condition_check
 }
 
 
@@ -309,11 +325,13 @@ def analyze_body_semantics(method_name: str, body: str, params: list) -> set[str
         tags.add("action_exec")
     
     # Effect management: active_effects used in mutation context
-    # (append, remove, discard, pop) ΓÇö not in initialization
+    # (append, remove, discard, pop) — not in initialization
     # (self.active_effects = []). Also trigger on the add_effect
     # and prune_effects method names themselves.
+    # Also match list-comprehension filtering (remove_effect).
     if "add_effect" in body or "prune" in body or \
-       re.search(r"active_effects\.(append|remove|discard|pop)", body):
+       re.search(r"active_effects\.(append|remove|discard|pop)", body) or \
+       re.search(r"\[.*for.*in.*self\.active_effects", body):
         tags.add("effect_mgmt")
     
     # Event emission / arrival
@@ -440,7 +458,7 @@ def analyze_operator_semantics(op_name: str, body: str) -> set[str]:
     # Condition checking: rule_cond_ok used in an active check,
     # not just a passive reference.  E.g. rule_cond_ok[r] = 1 in
     # ProcessEvent's quantifier body means "there exists r where
-    # the rule condition holds" ΓÇö that's the behavioral check.
+    # the rule condition holds" — that's the behavioral check.
     # The clause rule_cond_ok' = rule_cond_ok is "don't change",
     # not a behavioral check.
     if re.search(r"rule_cond_ok\[" , body):
@@ -456,24 +474,18 @@ def analyze_operator_semantics(op_name: str, body: str) -> set[str]:
     if "RuleIdx" in body:
         tags.add("rule_match")
 
-    # Action execution: act_rule or act_et are actively being assigned
-    # (primed with EXCEPT or new value), not passively copied.
-    if re.search(r"act_rule' = \[act_rule EXCEPT", body) or \
-       re.search(r"act_rule' = n_active", body) or \
-       re.search(r"act_et' = \[act_et EXCEPT", body):
+    # Action execution: actual rule actions are being set on the effect
+    # arrays. We require n_active to increase (n_active' = n_active + 1)
+    # — effect cleanup in StopTransition/PruneEffects decreases n_active.
+    if re.search(r"act_action' = \[act_action EXCEPT", body) and \
+       re.search(r"n_active' = n_active \+ 1", body):
         tags.add("action_exec")
 
     # Effect management (n_active being actively modified, not type-init).
     # In Init, n_active \in 0..MaxActive is a type constraint, not behavior.
     # We only match primed assignments that change the value.
-    # Note: ProcessEvent's n_active + 1/- 1 is just processing-slot bookkeeping
-    # (beginning/end of processing), not actual effect management. The real
-    # effect management operators (AddEffect, RemoveEffect, PruneEffects)
-    # are modeled separately with their own Python methods.
-    if op_name != "ProcessEvent" and (
-        re.search(r"n_active' = n_active \+ 1", body) or \
-        re.search(r"n_active' = n_active - 1", body)
-    ):
+    if re.search(r"n_active' = n_active \+ 1", body) or \
+       re.search(r"n_active' = n_active - 1", body):
         tags.add("effect_mgmt")
 
     # Event arrival / event processing
@@ -505,7 +517,7 @@ def check_drift(spec: dict, python: dict) -> list[dict]:
         
         # Map to expected Python method
         python_methods = set(python.get("methods", {}).keys())
-        # We don't do strict 1:1 mapping ΓÇö TLA+ operators model behavior that
+        # We don't do strict 1:1 mapping — TLA+ operators model behavior that
         # may be distributed across multiple Python methods
         
     # 2. Semantic comparison: Python methods vs TLA+ operators
