@@ -29,6 +29,8 @@
 - **Key insight**: Need formal methods at architectural level, not just subsystem level
 - **Files created**: `world/interfaces.py` with WorldStateInterface, EventLogInterface, AdjudicationInterface, etc.
 - **Existing validation infrastructure**: AuthoritySystem, dnd_data validation functions, FSM guard registries, property tests
+- **Formal verification infrastructure**: Created TLA+ specs for critical architectural boundaries (MutationAuthority, EventImmutability, VisibilityComputation)
+- **Integration progress**: Connected formal verification to existing AuthoritySystem infrastructure
 
 #### Warpspec TLA+ Integration Status (2026-12-12):
 - **SUCCESS**: Formal verification infrastructure fully operational with all critical boundaries verified
@@ -42,7 +44,8 @@
 - **Key achievement**: Successfully verified all critical architectural constraints using TLA+ model checking
 - **Verification results**: All 7 specs passing (3 critical boundaries + 4 existing specs)
 - **Critical boundaries covered**: Mutation authority, event immutability, visibility computation - all verified
-- **Next step**: Integrate formal verification with existing validation infrastructure and CI pipeline
+- **Integration progress**: Connected formal verification to existing AuthoritySystem infrastructure
+- **Next step**: Complete integration with existing validation infrastructure and create practical workflow for using formal verification tools
 
 ### Corpus Tracking Update (2026-12-12)
 - **Updated corpus tracking system** to accurately reflect actual code state
@@ -110,12 +113,11 @@
 
 ## Next steps
 
-1. **Verify warpspec installation and basic functionality** - Test that TLA+ model checking works
-2. **Complete formal interface contracts** - Finish `world/interfaces.py` and integrate with existing code
-3. **Expand TLA+ specs** - Create specs for architectural boundaries (authority verification)
-4. **Set up CI integration** - Automated model checking in the pipeline
-5. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
-6. **Update session context** - Keep this file current after each unit of work to prevent compaction issues
+1. **Complete formal verification integration** - Connect formal verification tools to existing AuthoritySystem infrastructure
+2. **Create practical workflow** - Make formal verification tools easy to use when making architectural changes
+3. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
+4. **Update session context** - Keep this file current after each unit of work to prevent compaction issues
+5. **Start new session** - Begin fresh session to continue work with updated context
 
 ## Recent decisions
 
@@ -213,6 +215,7 @@
 - **Authority boundaries** - Formal interfaces make architectural constraints executable and verifiable
 - **TLA+ simplification** - Complex specs need simplification to use only enumerable types for model checking
 - **Automated verification** - Create scripts to run formal checks automatically and integrate with CI
+- **Corpus tracking** - New files must be reingested with `reingest_file` to be tracked by corpus analysis
 
 
 ---
