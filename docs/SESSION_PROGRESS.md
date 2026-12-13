@@ -11,12 +11,16 @@
 - Created comprehensive assessment document
 - Mapped alignment with existing event/FSM architecture
 
-### 2. Simulation Harness ✅ (NEW)
+### 2. Simulation Harness & Oracle System ✅ (NEW)
 - Created `tools/simulation_harness.py` with dice roller, metrics collection
 - Created `tools/test_simulation_scenarios.py` with test scenarios
 - Created `tools/evaluate_simulation_results.py` for comprehensive analysis
 - Fixed dice parsing to handle all dice notation correctly
 - **Fixed simulation accuracy**: Improved combat and encounter generation
+- **Added degrees of success**: Critical success/failure mechanics for narrative consequences
+- **Created efficient oracle system**: `world/oracle_system.py` with precompiled lookup tables
+- **Created oracle tables**: `config/oracle_tables.yaml` with combat, spell, social, exploration outcomes
+- **Integrated oracle system**: Simulation harness now uses oracle outcomes
 - All tests passing with real data and metrics
 - Committed and pushed to dj2 repository (feat/encounter-fsm-connectivity branch)
 
@@ -141,6 +145,8 @@
 - `tools/simulation_harness.py` - Core simulation infrastructure
 - `tools/test_simulation_scenarios.py` - Test scenarios for all systems
 - `tools/evaluate_simulation_results.py` - Evaluation and analysis tool
+- `world/oracle_system.py` - Efficient oracle system with O(1) lookup
+- `config/oracle_tables.yaml` - Oracle table definitions
 
 ### Existing Documents Updated:
 - `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Created in previous session
@@ -156,7 +162,7 @@
 - Update this log as work progresses
 - Commit changes incrementally with clear messages
 
-## Simulation Harness Status
+## Simulation Harness & Oracle System Status
 
 **Location:** dj2 repository, feat/encounter-fsm-connectivity branch  
 **Status:** ✅ Complete, working, and committed  
@@ -169,9 +175,12 @@
 - Tests persona-driven decision making
 - Tests damage calculation
 - Evaluates results and provides balance insights
+- **Uses oracle system for margin-based outcomes**
 
 **Current Results:**
 - Skill checks: Working correctly (43-69% success rates based on difficulty)
+- **Degrees of success tracked**: Critical successes (18-47%), critical failures (8-37%)
+- **Oracle outcomes integrated**: Margin-based outcomes with table-driven results
 - Combat balance: Reveals party composition differences
   - Melee Heavy: 83.5% average success (dominates)
   - Caster Heavy: 63.8% average success (struggles)
@@ -183,19 +192,28 @@
 - Damage: Accurate calculations with proper scaling
 - Personas: Working as expected
 
+**Oracle System Features:**
+- **Efficient lookup**: Precompiled dictionaries for O(1) access
+- **Margin-based outcomes**: Exact success/failure amount determines result
+- **Degree tracking**: Critical success, success, failure, critical failure
+- **Multiple table types**: Combat, spells, social, exploration, traps, weather
+- **Hybrid approach**: Oracle tables + AI judgment for context
+
 **Key Insights:**
 - Small encounters too easy (93-100% success)
 - Melee Heavy dominates, Caster Heavy struggles
 - Large encounters appropriately challenging (21-69% success)
 - Encounter generation now respects CR formula and monster data
+- **Degrees of success enable narrative consequences** - not just win/lose
+- **Oracle system enables graded outcomes** - margin-based scaling
 
 **Next Steps:**
 1. Build actual combat system (`world/combat_system.py`)
-2. Integrate with simulation harness for testing
+2. Integrate with simulation harness and oracle system for testing
 3. Test with real character and monster data
 4. Tune balance based on simulation insights
 5. Build action resolution system
-6. Build roll oracles
+6. Add more oracle tables as needed
 
 ## Alignment Check
 
