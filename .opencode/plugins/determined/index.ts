@@ -609,7 +609,7 @@ export default Plugin.define({
           properties: {
             action: {
               type: "string",
-              enum: ["status", "diff", "log", "branch", "switch", "add", "commit", "push", "apply_bundle", "merge"],
+              enum: ["status", "diff", "log", "branch", "switch", "add", "commit", "push", "apply_bundle", "merge", "delete_remote_branch", "delete_local_branch"],
             },
             repo: { type: "string", description: "Work repository path; default this repository" },
             bundle: { type: "string", description: "apply_bundle: 3-digit bundle id, e.g. 004" },
@@ -829,6 +829,77 @@ export default Plugin.define({
               
               argv = ["merge", ...strategyFlags, featureBranch, "-m", mergeMessage]
               break
+            }
+            case "delete_remote_branch": {
+              // Delete one or more remote branches
+              const branches = String(input.branch ?? "").trim().split(/\s+/).filter(b => b)
+              if (branches.length === 0) {
+                return text("delete_remote_branch needs branch: one or more branch names separated by spaces.")
+              }
+              
+              // Validate branch names
+              for (const branch of branches) {
+                if (!/^[A-Za-z0-9._][A-Za-z0-9._/-]*$/.test(branch) || branch.includes("..")) {
+                  return text(`Invalid branch name: ${branch}. Use plain branch names like feat/branch-name.`)
+                }
+              }
+              
+              // Delete each remote branch
+              const results: string[] = []
+              for (const branch of branches) {
+                const result = spawnSync("git", ["-C", root, "push", "origin", `:${branch}`], {
+                  encoding: "utf8",
+                  windowsHide: true,
+                  timeout: 30000,
+                })
+                if (result.status === 0) {
+                  results.push(`✓ Deleted remote branch: ${branch}`)
+                } else {
+                  results.push(`✗ Failed to delete ${branch}: ${result.stderr || result.stdout}`)
+                }
+              }
+              
+              return text(results.join("\n"))
+            }
+            case "delete_local_branch": {
+              // Delete one or more local branches
+              const branches = String(input.branch ?? "").trim().split(/\s+/).filter(b => b)
+              if (branches.length === 0) {
+                return text("delete_local_branch needs branch: one or more branch names separated by spaces.")
+              }
+              
+              // Validate branch names
+              for (const branch of branches) {
+                if (!/^[A-Za-z0-9._][A-Za-z0-9._/-]*$/.test(branch) || branch.includes("..")) {
+                  return text(`Invalid branch name: ${branch}. Use plain branch names like feat/branch-name.`)
+                }
+              }
+              
+              // Prevent deleting the current branch
+              const currentBranchName = spawnSync("git", ["-C", root, "branch", "--show-current"], {
+                encoding: "utf8",
+                windowsHide: true,
+              }).stdout?.trim()
+              if (branches.includes(currentBranchName)) {
+                return text(`Cannot delete the current branch '${currentBranchName}'. Switch to another branch first.`)
+              }
+              
+              // Delete each local branch
+              const results: string[] = []
+              for (const branch of branches) {
+                const result = spawnSync("git", ["-C", root, "branch", "-D", branch], {
+                  encoding: "utf8",
+                  windowsHide: true,
+                  timeout: 10000,
+                })
+                if (result.status === 0) {
+                  results.push(`✓ Deleted local branch: ${branch}`)
+                } else {
+                  results.push(`✗ Failed to delete ${branch}: ${result.stderr || result.stdout}`)
+                }
+              }
+              
+              return text(results.join("\n"))
             }
             default:
               return text(`Unknown action: ${input.action}`)
