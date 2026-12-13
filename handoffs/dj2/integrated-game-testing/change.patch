@@ -1,0 +1,538 @@
+diff --git a/tools/test_game_integration.py b/tools/test_game_integration.py
+new file mode 100644
+index 0000000..1234567
+--- /dev/null
++++ b/tools/test_game_integration.py
+@@ -0,0 +1,450 @@
++"""
++Integrated Game Testing System - Exercise multiple game systems together.
++
++This module provides a single integrated testing framework that exercises
++CombatSystem, ActionResolver, Character, EventLog, and other game systems
++together in realistic scenarios using actual production code (no mocks).
++
++Usage:
++    # Run all scenarios
++    python tools/test_game_integration.py
++    
++    # Run specific scenario
++    python tools/test_game_integration.py --scenario goblin_ambush
++    
++    # Test isolated systems
++    python tools/test_game_integration.py --isolated combat
++    python tools/test_game_integration.py --isolated actions
++"""
++
++import sys
++import argparse
++from typing import Dict, List, Any, Optional
++from dataclasses import dataclass
++from pathlib import Path
++
++# Add dj2 to path for imports
++sys.path.insert(0, str(Path(__file__).parent.parent))
++
++from world.combat_system import get_combat_system, CombatOutcome
++from world.action_resolver import get_action_resolver
++from world.character import Character
++from world.bestiary import Monster
++from world.encounter_models import MonsterInstance
++from world.event_log import get_event_log
++
++
++@dataclass
++class TestResult:
++    """Result of a test scenario"""
++    scenario_name: str
++    success: bool
++    message: str
++    events_emitted: List[Dict[str, Any]]
++    errors: List[str]
++
++
++class GameIntegrationTester:
++    """Integrated testing framework for game systems"""
++    
++    def __init__(self):
++        self.combat_system = get_combat_system()
++        self.action_resolver = get_action_resolver()
++        self.event_log = get_event_log()
++        self.collected_events: List[Dict[str, Any]] = []
++        
++    def setup_event_tracking(self):
++        """Set up event tracking for the test"""
++        self.collected_events = []
++        
++        # Register listener for all events
++        def capture_event(event):
++            self.collected_events.append({
++                "event_type": event.event_type,
++                "data": event.data,
++                "timestamp": event.timestamp
++            })
++        
++        # Listen to common event types
++        self.event_log.on("combat.initiation.triggered", capture_event)
++        self.event_log.on("combat.attack.resolved", capture_event)
++        self.event_log.on("combat.ended", capture_event)
++        self.event_log.on("action.skill_check.resolved", capture_event)
++        self.event_log.on("action.saving_throw.resolved", capture_event)
++        
++    def test_combat_encounter(self, scenario: Dict[str, Any]) -> TestResult:
++        """Test a combat encounter using actual CombatSystem"""
++        print(f"\n{'='*60}")
++        print(f"TESTING COMBAT SCENARIO: {scenario['name']}")
++        print(f"{'='*60}")
++        
++        self.setup_event_tracking()
++        errors = []
++        
++        try:
++            # Create party characters
++            party = scenario.get('party', [])
++            if not party:
++                errors.append("No party defined in scenario")
++                return TestResult(scenario['name'], False, "No party defined", self.collected_events, errors)
++            
++            # Get monsters
++            monster_ids = scenario.get('monsters', [])
++            if not monster_ids:
++                errors.append("No monsters defined in scenario")
++                return TestResult(scenario['name'], False, "No monsters defined", self.collected_events, errors)
++            
++            monsters = []
++            for monster_id in monster_ids:
++                monster = Monster.get(monster_id)
++                if not monster:
++                    errors.append(f"Monster not found: {monster_id}")
++                    continue
++                monsters.append(MonsterInstance(monster_id=monster_id, current_hp=monster.hp))
++            
++            if not monsters:
++                errors.append("No valid monsters found")
++                return TestResult(scenario['name'], False, "No valid monsters", self.collected_events, errors)
++            
++            # Start combat with first party member
++            player_character = party[0]
++            enemy_monster = monsters[0]
++            
++            print(f"Party: {', '.join(c.name for c in party)}")
++            print(f"Enemies: {', '.join(m.monster_id for m in monsters)}")
++            print(f"\nStarting combat...")
++            
++            combat_result = self.combat_system.start_combat(
++                session_id=f"test_{scenario['name']}",
++                player_character=player_character,
++                enemy_monster=enemy_monster
++            )
++            
++            if not combat_result.get('success'):
++                errors.append(f"Combat failed to start: {combat_result.get('error')}")
++                return TestResult(scenario['name'], False, "Combat start failed", self.collected_events, errors)
++            
++            print(f"Combat started! Initiative: Player {combat_result['player_initiative']} vs Enemy {combat_result['enemy_initiative']}")
++            
++            # Execute combat rounds
++            decisions = scenario.get('decisions', ['attack'] * 10)
++            round_num = 1
++            
++            for decision in decisions:
++                if decision == 'attack':
++                    print(f"\nRound {round_num}: Player attacks...")
++                    attack_result = self.combat_system.resolve_player_attack(f"test_{scenario['name']}")
++                    
++                    if attack_result.get('hit'):
++                        print(f"  Hit! Damage: {attack_result['damage']}, Enemy HP: {attack_result['target_hp']}")
++                    else:
++                        print(f"  Miss! (Roll: {attack_result['d20_roll']} + {attack_result['attack_bonus']} vs {attack_result['target_defense']})")
++                    
++                    # Check if combat ended
++                    victory_check = self.combat_system.check_victory(f"test_{scenario['name']}")
++                    if victory_check.get('ended'):
++                        print(f"\nCombat ended: {victory_check['outcome']}")
++                        break
++                
++                elif decision == 'defend':
++                    print(f"\nRound {round_num}: Player defends...")
++                    defend_result = self.combat_system.apply_defend(f"test_{scenario['name']}")
++                    print(f"  {defend_result.get('message')}")
++                
++                elif decision == 'flee':
++                    print(f"\nRound {round_num}: Player attempts to flee...")
++                    flee_result = self.combat_system.attempt_flee(
++                        f"test_{scenario['name']}",
++                        player_character,
++                        self.combat_system.active_combats[f"test_{scenario['name']}"].enemy
++                    )
++                    print(f"  {flee_result.get('message')}")
++                    
++                    if flee_result.get('success'):
++                        break
++                
++                round_num += 1
++            
++            # Verify events were emitted
++            expected_events = ['combat.initiation.triggered', 'combat.ended']
++            emitted_event_types = [e['event_type'] for e in self.collected_events]
++            
++            for expected in expected_events:
++                if expected not in emitted_event_types:
++                    errors.append(f"Expected event not emitted: {expected}")
++            
++            success = len(errors) == 0
++            message = "Combat scenario completed successfully" if success else f"Combat scenario failed with {len(errors)} errors"
++            
++            return TestResult(scenario['name'], success, message, self.collected_events, errors)
++            
++        except Exception as e:
++            errors.append(f"Unexpected error: {str(e)}")
++            return TestResult(scenario['name'], False, f"Error: {str(e)}", self.collected_events, errors)
++    
++    def test_skill_challenge(self, scenario: Dict[str, Any]) -> TestResult:
++        """Test a skill challenge using actual ActionResolver"""
++        print(f"\n{'='*60}")
++        print(f"TESTING SKILL CHALLENGE: {scenario['name']}")
++        print(f"{'='*60}")
++        
++        self.setup_event_tracking()
++        errors = []
++        
++        try:
++            party = scenario.get('party', [])
++            checks = scenario.get('checks', [])
++            
++            if not party:
++                errors.append("No party defined in scenario")
++                return TestResult(scenario['name'], False, "No party defined", self.collected_events, errors)
++            
++            if not checks:
++                errors.append("No checks defined in scenario")
++                return TestResult(scenario['name'], False, "No checks defined", self.collected_events, errors)
++            
++            print(f"Party: {', '.join(c.name for c in party)}")
++            print(f"Checks: {len(checks)} skill checks to resolve")
++            
++            successes = 0
++            for i, check in enumerate(checks):
++                character = check.get('character')
++                if isinstance(character, str):
++                    # Find character by name
++                    character = next((c for c in party if c.name == character), None)
++                    if not character:
++                        errors.append(f"Character not found: {check.get('character')}")
++                        continue
++                
++                skill_name = check.get('skill')
++                dc = check.get('dc', 10)
++                
++                print(f"\nCheck {i+1}: {character.name} making {skill_name} check (DC {dc})")
++                
++                result = self.action_resolver.resolve_skill_check(
++                    character=character,
++                    skill_name=skill_name,
++                    dc=dc,
++                    context={"session_id": f"test_{scenario['name']}"}
++                )
++                
++                print(f"  Roll: {result.roll}, Total: {result.total}")
++                print(f"  Success: {result.success}, Outcome: {result.outcome.value}")
++                
++                if result.success:
++                    successes += 1
++            
++            # Verify events were emitted
++            emitted_event_types = [e['event_type'] for e in self.collected_events]
++            if 'action.skill_check.resolved' not in emitted_event_types:
++                errors.append("Expected event not emitted: action.skill_check.resolved")
++            
++            success = len(errors) == 0 and successes == len(checks)
++            message = f"Skill challenge completed: {successes}/{len(checks)} checks succeeded"
++            
++            return TestResult(scenario['name'], success, message, self.collected_events, errors)
++            
++        except Exception as e:
++            errors.append(f"Unexpected error: {str(e)}")
++            return TestResult(scenario['name'], False, f"Error: {str(e)}", self.collected_events, errors)
++    
++    def test_mixed_encounter(self, scenario: Dict[str, Any]) -> TestResult:
++        """Test a mixed encounter with multiple phases"""
++        print(f"\n{'='*60}")
++        print(f"TESTING MIXED ENCOUNTER: {scenario['name']}")
++        print(f"{'='*60}")
++        
++        self.setup_event_tracking()
++        errors = []
++        
++        try:
++            phases = scenario.get('phases', [])
++            if not phases:
++                errors.append("No phases defined in scenario")
++                return TestResult(scenario['name'], False, "No phases defined", self.collected_events, errors)
++            
++            print(f"Phases: {len(phases)}")
++            
++            phase_results = []
++            for i, phase in enumerate(phases):
++                phase_type = phase.get('type')
++                print(f"\n--- Phase {i+1}: {phase_type} ---")
++                
++                if phase_type == 'combat':
++                    result = self.test_combat_encounter(phase)
++                elif phase_type == 'skill_challenge':
++                    result = self.test_skill_challenge(phase)
++                else:
++                    errors.append(f"Unknown phase type: {phase_type}")
++                    result = TestResult(f"phase_{i}", False, f"Unknown phase type", [], [f"Unknown phase type"])
++                
++                phase_results.append(result)
++                
++                if not result.success:
++                    errors.extend(result.errors)
++            
++            success = all(r.success for r in phase_results) and len(errors) == 0
++            message = f"Mixed encounter completed: {len(phase_results)} phases executed"
++            
++            return TestResult(scenario['name'], success, message, self.collected_events, errors)
++            
++        except Exception as e:
++            errors.append(f"Unexpected error: {str(e)}")
++            return TestResult(scenario['name'], False, f"Error: {str(e)}", self.collected_events, errors)
++    
++    def run_scenario(self, scenario: Dict[str, Any]) -> TestResult:
++        """Run a single scenario"""
++        scenario_type = scenario.get('type', 'combat')
++        
++        if scenario_type == 'combat':
++            return self.test_combat_encounter(scenario)
++        elif scenario_type == 'skill_challenge':
++            return self.test_skill_challenge(scenario)
++        elif scenario_type == 'mixed':
++            return self.test_mixed_encounter(scenario)
++        else:
++            return TestResult(
++                scenario['name'],
++                False,
++                f"Unknown scenario type: {scenario_type}",
++                [],
++                [f"Unknown scenario type: {scenario_type}"]
++            )
++
++
++def create_test_party() -> List[Character]:
++    """Create a test party with varied characters"""
++    return [
++        Character(
++            name="Thorin",
++            race="Human",
++            classs="Fighter",
++            level=3,
++            abilities={"STR": 16, "DEX": 12, "CON": 15, "INT": 10, "WIS": 8, "CHA": 10},
++            skill_proficiencies=["Athletics", "Intimidation"],
++            save_proficiencies=["STR", "CON"]
++        ),
++        Character(
++            name="Elara",
++            race="Half-Elf",
++            classs="Wizard",
++            level=3,
++            abilities={"STR": 8, "DEX": 14, "CON": 12, "INT": 17, "WIS": 12, "CHA": 14},
++            skill_proficiencies=["Arcana", "History", "Investigation"],
++            save_proficiencies=["INT", "WIS"]
++        ),
++        Character(
++            name="Shadow",
++            race="Halfling",
++            classs="Rogue",
++            level=3,
++            abilities={"STR": 10, "DEX": 18, "CON": 13, "INT": 14, "WIS": 11, "CHA": 15},
++            skill_proficiencies=["Stealth", "Deception", "Sleight of Hand"],
++            save_proficiencies=["DEX", "INT"]
++        ),
++    ]
++
++
++def get_combat_scenarios() -> List[Dict[str, Any]]:
++    """Get combat encounter scenarios"""
++    party = create_test_party()
++    
++    return [
++        {
++            "name": "goblin_ambush",
++            "type": "combat",
++            "party": party,
++            "monsters": ["goblin", "goblin", "goblin"],
++            "decisions": ["attack"] * 10,
++            "expected_outcome": "victory"
++        },
++        {
++            "name": "bandit_encounter",
++            "type": "combat",
++            "party": party,
++            "monsters": ["bandit"],
++            "decisions": ["attack", "defend", "attack"],
++            "expected_outcome": "victory"
++        },
++    ]
++
++
++def get_skill_challenge_scenarios() -> List[Dict[str, Any]]:
++    """Get skill challenge scenarios"""
++    party = create_test_party()
++    
++    return [
++        {
++            "name": "swamp_navigation",
++            "type": "skill_challenge",
++            "party": party,
++            "checks": [
++                {"character": "Thorin", "skill": "Athletics", "dc": 14},
++                {"character": "Elara", "skill": "Investigation", "dc": 12},
++                {"character": "Shadow", "skill": "Acrobatics", "dc": 15},
++            ]
++        },
++        {
++            "name": "village_negotiation",
++            "type": "skill_challenge",
++            "party": party,
++            "checks": [
++                {"character": "Elara", "skill": "Persuasion", "dc": 13},
++                {"character": "Shadow", "skill": "Insight", "dc": 12},
++            ]
++        },
++    ]
++
++
++def get_mixed_encounter_scenarios() -> List[Dict[str, Any]]:
++    """Get mixed encounter scenarios"""
++    party = create_test_party()
++    
++    return [
++        {
++            "name": "dungeon_crawl",
++            "type": "mixed",
++            "phases": [
++                {
++                    "type": "skill_challenge",
++                    "name": "trap_avoidance",
++                    "party": party,
++                    "checks": [
++                        {"character": "Shadow", "skill": "Perception", "dc": 14},
++                        {"character": "Thorin", "skill": "Acrobatics", "dc": 13},
++                    ]
++                },
++                {
++                    "type": "combat",
++                    "name": "skeleton_guard",
++                    "party": party,
++                    "monsters": ["skeleton"],
++                    "decisions": ["attack"] * 5,
++                }
++            ]
++        },
++    ]
++
++
++def main():
++    """Main entry point"""
++    parser = argparse.ArgumentParser(
++        description="Integrated game testing system",
++        formatter_class=argparse.RawDescriptionHelpFormatter,
++        epilog="""
++Examples:
++  # Run all scenarios
++  python tools/test_game_integration.py
++  
++  # Run specific scenario
++  python tools/test_game_integration.py --scenario goblin_ambush
++  
++  # Test isolated systems
++  python tools/test_game_integration.py --isolated combat
++  python tools/test_game_integration.py --isolated actions
++        """
++    )
++    
++    parser.add_argument(
++        '--scenario',
++        help='Run a specific scenario by name'
++    )
++    
++    parser.add_argument(
++        '--isolated',
++        choices=['combat', 'actions'],
++        help='Test only isolated systems'
++    )
++    
++    parser.add_argument(
++        '--list',
++        action='store_true',
++        help='List all available scenarios'
++    )
++    
++    args = parser.parse_args()
++    
++    # Get all scenarios
++    all_scenarios = []
++    all_scenarios.extend(get_combat_scenarios())
++    all_scenarios.extend(get_skill_challenge_scenarios())
++    all_scenarios.extend(get_mixed_encounter_scenarios())
++    
++    if args.list:
++        print("\nAvailable scenarios:")
++        print("="*60)
++        for scenario in all_scenarios:
++            print(f"  {scenario['name']} ({scenario['type']})")
++        return
++    
++    # Filter scenarios if needed
++    if args.isolated == 'combat':
++        scenarios = [s for s in all_scenarios if s['type'] == 'combat']
++    elif args.isolated == 'actions':
++        scenarios = [s for s in all_scenarios if s['type'] == 'skill_challenge']
++    elif args.scenario:
++        scenarios = [s for s in all_scenarios if s['name'] == args.scenario]
++        if not scenarios:
++            print(f"Error: Scenario '{args.scenario}' not found")
++            return
++    else:
++        scenarios = all_scenarios
++    
++    # Run scenarios
++    tester = GameIntegrationTester()
++    results = []
++    
++    print("\n" + "="*60)
++    print("INTEGRATED GAME TESTING SYSTEM")
++    print("="*60)
++    print(f"\nRunning {len(scenarios)} scenario(s)...\n")
++    
++    for scenario in scenarios:
++        result = tester.run_scenario(scenario)
++        results.append(result)
++    
++    # Print summary
++    print("\n" + "="*60)
++    print("TEST SUMMARY")
++    print("="*60)
++    
++    passed = sum(1 for r in results if r.success)
++    failed = len(results) - passed
++    
++    print(f"\nTotal scenarios: {len(results)}")
++    print(f"Passed: {passed}")
++    print(f"Failed: {failed}")
++    
++    if failed > 0:
++        print("\nFailed scenarios:")
++        for result in results:
++            if not result.success:
++                print(f"  - {result.scenario_name}: {result.message}")
++                for error in result.errors:
++                    print(f"    Error: {error}")
++    
++    print("\n" + "="*60)
++    
++    return 0 if failed == 0 else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())

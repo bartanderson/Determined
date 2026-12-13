@@ -1,0 +1,25 @@
+{
+  "bundle_id": "integrated-game-testing",
+  "base_sha": "0c2a321",
+  "target_branch": "feat/combat-system",
+  "description": "Integrated game testing system for exercising multiple game systems together",
+  "files": [
+    {
+      "path": "tools/test_game_integration.py",
+      "action": "create",
+      "source": "test_game_integration.py"
+    }
+  ],
+  "verification": {
+    "commands": [
+      "python tools/test_game_integration.py --help",
+      "python tools/test_game_integration.py --list",
+      "python tools/test_game_integration.py --scenario goblin_ambush"
+    ],
+    "expected_outcomes": [
+      "Help command shows usage information",
+      "List command shows available scenarios",
+      "Scenario runs successfully using actual game systems"
+    ]
+  }
+}
