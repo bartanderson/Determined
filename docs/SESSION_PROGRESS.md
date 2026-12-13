@@ -14,14 +14,18 @@
 ### 2. Simulation Harness ✅ (NEW)
 - Created `tools/simulation_harness.py` with dice roller, metrics collection
 - Created `tools/test_simulation_scenarios.py` with test scenarios
+- Created `tools/evaluate_simulation_results.py` for comprehensive analysis
 - Fixed dice parsing to handle all dice notation correctly
+- **Fixed simulation accuracy**: Improved combat and encounter generation
 - All tests passing with real data and metrics
 - Committed and pushed to dj2 repository (feat/encounter-fsm-connectivity branch)
 
 ### 3. Documentation Created ✅
 - `docs/RULES_SYSTEM_ASSESSMENT.md` - Complete rules gap analysis
 - `docs/SIMULATION_HARNESS_GUIDE.md` - Simulation harness documentation
+- `docs/SIMULATION_EVALUATION_REPORT.md` - Analysis of simulation results
 - Updated `docs/SESSION_PROGRESS.md` - This progress log
+- Updated `docs/session-context.md` - Current state and priorities
 
 ## Current State
 
@@ -44,9 +48,9 @@
 - ❌ Action resolution (skill checks, saves)
 - ❌ Roll oracles (random encounters, loot, events)
 - ❌ Consequence tracking
-- ❌ Character persona system
+- ❌ Character persona system (in simulation harness, not integrated)
 - ❌ Time and faction simulation
-- ❌ Simulation harness for testing
+- ✅ Simulation harness for testing (COMPLETE)
 
 ### Critical Gaps
 1. **Combat System** - Encounters cannot be resolved
@@ -56,10 +60,11 @@
 ## Implementation Plan
 
 ### Phase 1: Core Mechanics (Critical)
-1. **Combat System** (2-3 sessions)
+1. **Combat System** (2-3 sessions) - **NEXT**
    - Create `world/combat_system.py`
    - Implement turn-based combat loop
    - Wire into FSM and AdjudicationEngine
+   - **Use simulation harness to test and balance**
 
 2. **Action Resolution** (1-2 sessions)
    - Create `world/action_resolver.py`
@@ -129,15 +134,17 @@
 ### New Documents:
 - `docs/RULES_SYSTEM_ASSESSMENT.md` - Comprehensive rules gap analysis
 - `docs/SIMULATION_HARNESS_GUIDE.md` - Simulation harness documentation
+- `docs/SIMULATION_EVALUATION_REPORT.md` - Analysis of simulation results
 - `docs/SESSION_PROGRESS.md` (this file) - Progress tracking
 
 ### New Code (in dj2 repository):
 - `tools/simulation_harness.py` - Core simulation infrastructure
 - `tools/test_simulation_scenarios.py` - Test scenarios for all systems
+- `tools/evaluate_simulation_results.py` - Evaluation and analysis tool
 
 ### Existing Documents Updated:
 - `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Created in previous session
-- `docs/session-context.md` - Updated with new priorities
+- `docs/session-context.md` - Updated with current state and priorities
 
 ## Notes for Next Session
 
@@ -152,7 +159,7 @@
 ## Simulation Harness Status
 
 **Location:** dj2 repository, feat/encounter-fsm-connectivity branch  
-**Status:** ✅ Working and committed  
+**Status:** ✅ Complete, working, and committed  
 **Tests:** All passing with real data and metrics
 
 **What It Does:**
@@ -161,20 +168,34 @@
 - Tests encounter generation across levels and difficulties
 - Tests persona-driven decision making
 - Tests damage calculation
+- Evaluates results and provides balance insights
 
 **Current Results:**
 - Skill checks: Working correctly (43-69% success rates based on difficulty)
 - Combat balance: Reveals party composition differences
-- Encounter generation: Functional but needs tuning
+  - Melee Heavy: 83.5% average success (dominates)
+  - Caster Heavy: 63.8% average success (struggles)
+  - Balanced: 69.4% average success
+- Encounter generation: Fixed and working
+  - Level 1 encounters: 100% success (now works!)
+  - Level 5 hard: 69.5% success
+  - Level 8 deadly: 36.9% success
+- Damage: Accurate calculations with proper scaling
 - Personas: Working as expected
-- Damage: Accurate calculations
+
+**Key Insights:**
+- Small encounters too easy (93-100% success)
+- Melee Heavy dominates, Caster Heavy struggles
+- Large encounters appropriately challenging (21-69% success)
+- Encounter generation now respects CR formula and monster data
 
 **Next Steps:**
 1. Build actual combat system (`world/combat_system.py`)
-2. Integrate with simulation harness
+2. Integrate with simulation harness for testing
 3. Test with real character and monster data
-4. Build action resolution system
-5. Build roll oracles
+4. Tune balance based on simulation insights
+5. Build action resolution system
+6. Build roll oracles
 
 ## Alignment Check
 
