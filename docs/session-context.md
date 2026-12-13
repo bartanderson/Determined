@@ -10,6 +10,7 @@
 - **Merge infrastructure**: Added merge action to `determined_git` tool for safe branch merging
 - **World system functionality** is the current focus (character creation, encounters, training, equipment, quests, navigation, lore)
 - **Dungeon integration** comes later (dungeons are discovered at the end of trails, not the starting point)
+- **Simulation harness**: ✅ Complete and working (2026-12-12) - enables automated balance testing
 
 ## Active priority
 
@@ -23,6 +24,23 @@
 **Dungeon integration** comes later - dungeons are discovered at the end of trails, through rock crevices, or under ruins. Focus on making the world system work first, then integrate dungeons when the world system is functional.
 
 ## Recent accomplishments
+
+### Simulation Harness & Balance Testing (2026-12-12) - COMPLETE
+- **Created simulation harness**: `tools/simulation_harness.py` with dice roller, metrics collection, and persona system
+- **Created test scenarios**: `tools/test_simulation_scenarios.py` for skill checks, combat, encounter generation, damage
+- **Created evaluation tool**: `tools/evaluate_simulation_results.py` for comprehensive analysis
+- **Fixed simulation accuracy**: Improved combat simulation and encounter generation to use realistic mechanics
+- **Results**: 
+  - Skill checks working correctly (43-69% success rates based on difficulty)
+  - Combat balance reveals party composition differences (Melee Heavy 83.5%, Caster Heavy 63.8%)
+  - Encounter generation fixed - level 1 encounters now work (100% success)
+  - Damage calculations accurate with proper scaling
+- **Key insights**:
+  - Small encounters too easy (93-100% success)
+  - Melee Heavy dominates, Caster Heavy struggles
+  - Large encounters appropriately challenging (21-69% success)
+- **Status**: ✅ Complete and committed to dj2 (feat/encounter-fsm-connectivity branch)
+- **Next**: Build actual combat system using simulation insights
 
 ### Formal Methods & Architecture Validation (2026-12-12) - COMPLETE
 - **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
@@ -142,9 +160,18 @@
 
 ### Priority 4: Rules System Implementation (NEW - 2026-12-12)
 1. **Phase 1: Core Mechanics** (CRITICAL)
-   - Implement combat system (`world/combat_system.py`)
-   - Implement action resolution (`world/action_resolver.py`)
-   - Implement roll oracles (`world/oracles.py`)
+   - ✅ **Simulation harness complete** - enables automated testing
+   - **Next: Build combat system** (`world/combat_system.py`)
+     - Implement turn-based combat with initiative
+     - Add attack resolution (d20 + modifier vs AC)
+     - Add damage calculation and HP tracking
+     - Integrate with simulation harness for testing
+   - **Then: Action resolution** (`world/action_resolver.py`)
+     - Implement skill checks, saves, contested checks
+     - Wire into AuthoritySystem
+   - **Then: Roll oracles** (`world/oracles.py`)
+     - Implement random encounter/loot/event tables
+     - Integrate with encounter generator
 
 2. **Phase 2: Story & Consequences** (HIGH PRIORITY)
    - Implement character persona system (`world/character_persona.py`)
@@ -152,12 +179,14 @@
    - Implement time and faction simulation (`world/time_system.py`)
 
 3. **Phase 3: Balance & Testing** (MEDIUM PRIORITY)
-   - Create simulation harness (`tools/simulation_harness.py`)
+   - ✅ **Simulation harness complete** - ready for use
    - Automated playtesting with persona-driven characters
    - Balance tuning based on simulation data
 
 **Key Documents:**
 - `docs/RULES_SYSTEM_ASSESSMENT.md` - Complete rules gap analysis
+- `docs/SIMULATION_HARNESS_GUIDE.md` - Simulation harness usage guide
+- `docs/SIMULATION_EVALUATION_REPORT.md` - Analysis of simulation results
 - `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Encounter system analysis
 - `docs/SESSION_PROGRESS.md` - Progress tracking log
 
@@ -168,6 +197,11 @@
 - Simulation-driven balance
 - Alignment with existing event/FSM architecture
 
+**Current Focus:**
+- Build combat system using simulation insights
+- Test with simulation harness before full integration
+- Iterate based on balance data
+
 ### Priority 3: Dungeon Integration (When World System is Functional)
 - Integrate dungeon_neo subsystem into the main application
 - Wire dungeon discovery into world exploration
@@ -176,23 +210,28 @@
 ## Session State (2026-12-12)
 
 ### Completed This Session
-- ✅ Implemented merge action for `determined_git` tool
-- ✅ Merged `feat/encounter-fsm-stubs` into main
-- ✅ Merged `feat/visual-asset-system` into main
-- ✅ Deleted both feature branches after successful merge
-- ✅ Updated session context to reflect current state
+- ✅ Created simulation harness with dice roller, metrics, and persona system
+- ✅ Created test scenarios for skill checks, combat, encounter generation, damage
+- ✅ Created evaluation tool for comprehensive analysis
+- ✅ Fixed simulation accuracy (combat and encounter generation)
+- ✅ Committed and pushed simulation harness to dj2 (feat/encounter-fsm-connectivity)
+- ✅ Updated session context and progress documents
 
 ### Current Repository State
-- **Branch**: main (clean, 8 commits ahead of remote)
-- **Merged branches**: `feat/encounter-fsm-stubs`, `feat/visual-asset-system` (both deleted)
-- **Recent work**: Formal verification infrastructure, visual asset system design, encounter FSM stubs
-- **Next action**: Push main to remote to publish merged work
+- **Determined**: main branch, clean, pushed to remote
+- **dj2**: feat/encounter-fsm-connectivity branch, simulation harness complete
+- **Next action**: Build combat system using simulation insights
 
 ### Next Session Priorities
-1. **Push merged changes to remote** - Main is 8 commits ahead, needs to be published
-2. **Complete formal verification integration** - Connect formal verification tools to existing AuthoritySystem infrastructure
-3. **Focus on connectivity** - Wire existing code into the application (dungeon_neo integration)
-4. **Continue world system functionality** - Character creation, encounters, equipment, quests, navigation, lore
+1. **Build combat system** (`world/combat_system.py`)
+   - Implement turn-based combat with initiative
+   - Add attack resolution (d20 + modifier vs AC)
+   - Add damage calculation and HP tracking
+   - Integrate with simulation harness for testing
+2. **Tune balance based on simulation data**
+   - Address melee vs caster composition differences
+   - Adjust encounter difficulty for better challenge
+3. **Continue world system functionality** - Character creation, encounters, equipment, quests, navigation, lore
 5. **NEW: Encounter System Completion** - Implement combat system, register event consumers, complete FSM integration (see docs/ENCOUNTER_SYSTEM_ANALYSIS.md)
 
 ## Recent decisions
