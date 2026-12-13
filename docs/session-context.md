@@ -30,8 +30,13 @@
 - **Created test scenarios**: `tools/test_simulation_scenarios.py` for skill checks, combat, encounter generation, damage
 - **Created evaluation tool**: `tools/evaluate_simulation_results.py` for comprehensive analysis
 - **Fixed simulation accuracy**: Improved combat simulation and encounter generation to use realistic mechanics
+- **Added degrees of success**: Critical success/failure mechanics for narrative consequences
+- **Created efficient oracle system**: `world/oracle_system.py` with precompiled lookup tables for O(1) access
+- **Created oracle tables**: `config/oracle_tables.yaml` with combat, spell, social, exploration outcomes
 - **Results**: 
   - Skill checks working correctly (43-69% success rates based on difficulty)
+  - **Degrees of success now tracked**: Critical successes (18-47%), critical failures (8-37%)
+  - **Oracle outcomes integrated**: Margin-based outcomes with table-driven results
   - Combat balance reveals party composition differences (Melee Heavy 83.5%, Caster Heavy 63.8%)
   - Encounter generation fixed - level 1 encounters now work (100% success)
   - Damage calculations accurate with proper scaling
@@ -39,8 +44,10 @@
   - Small encounters too easy (93-100% success)
   - Melee Heavy dominates, Caster Heavy struggles
   - Large encounters appropriately challenging (21-69% success)
+  - **Degrees of success enable narrative consequences** - not just win/lose
+  - **Oracle system enables graded outcomes** - margin-based scaling with efficient lookup
 - **Status**: ✅ Complete and committed to dj2 (feat/encounter-fsm-connectivity branch)
-- **Next**: Build actual combat system using simulation insights
+- **Next**: Build actual combat system using simulation insights and oracle outcomes
 
 ### Formal Methods & Architecture Validation (2026-12-12) - COMPLETE
 - **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
@@ -161,17 +168,20 @@
 ### Priority 4: Rules System Implementation (NEW - 2026-12-12)
 1. **Phase 1: Core Mechanics** (CRITICAL)
    - ✅ **Simulation harness complete** - enables automated testing
+   - ✅ **Oracle system complete** - efficient outcome tables with O(1) lookup
    - **Next: Build combat system** (`world/combat_system.py`)
      - Implement turn-based combat with initiative
      - Add attack resolution (d20 + modifier vs AC)
      - Add damage calculation and HP tracking
-     - Integrate with simulation harness for testing
+     - Integrate with simulation harness and oracle system for testing
    - **Then: Action resolution** (`world/action_resolver.py`)
      - Implement skill checks, saves, contested checks
      - Wire into AuthoritySystem
+     - Integrate oracle outcomes for graded results
    - **Then: Roll oracles** (`world/oracles.py`)
-     - Implement random encounter/loot/event tables
+     - ✅ **Oracle system complete** - tables created and optimized
      - Integrate with encounter generator
+     - Add more oracle tables as needed
 
 2. **Phase 2: Story & Consequences** (HIGH PRIORITY)
    - Implement character persona system (`world/character_persona.py`)
@@ -180,6 +190,7 @@
 
 3. **Phase 3: Balance & Testing** (MEDIUM PRIORITY)
    - ✅ **Simulation harness complete** - ready for use
+   - ✅ **Oracle system complete** - efficient outcome generation
    - Automated playtesting with persona-driven characters
    - Balance tuning based on simulation data
 
@@ -190,17 +201,27 @@
 - `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Encounter system analysis
 - `docs/SESSION_PROGRESS.md` - Progress tracking log
 
+**Key Code:**
+- `tools/simulation_harness.py` - Simulation infrastructure
+- `tools/test_simulation_scenarios.py` - Test scenarios
+- `tools/evaluate_simulation_results.py` - Evaluation tool
+- `world/oracle_system.py` - Efficient oracle system
+- `config/oracle_tables.yaml` - Oracle table definitions
+
 **Design Principles:**
 - Simple to adjudicate (old school flavor, d20 + modifier vs TN)
-- Roll-oracle driven mechanics
+- Roll-oracle driven mechanics with efficient lookup
 - Story-rich consequences (factions, time, character lives)
 - Simulation-driven balance
+- Margin-based outcomes (graded success/failure)
+- Hybrid approach: oracle tables + AI judgment
 - Alignment with existing event/FSM architecture
 
 **Current Focus:**
-- Build combat system using simulation insights
+- Build combat system using simulation insights and oracle outcomes
 - Test with simulation harness before full integration
 - Iterate based on balance data
+- Implement graded outcomes based on margin of success/failure
 
 ### Priority 3: Dungeon Integration (When World System is Functional)
 - Integrate dungeon_neo subsystem into the main application
