@@ -140,26 +140,33 @@
    - Update documentation to reflect current state
    - Archive old session context files
 
-### Priority 4: Encounter System Completion (NEW - 2026-12-12)
-1. **Implement Combat System** (CRITICAL)
-   - Create `world/combat_system.py` with combat resolution loop
-   - Implement damage calculation and HP tracking
-   - Emit `combat_ended` event when combat completes
-   - Wire into FSM and AdjudicationEngine
+### Priority 4: Rules System Implementation (NEW - 2026-12-12)
+1. **Phase 1: Core Mechanics** (CRITICAL)
+   - Implement combat system (`world/combat_system.py`)
+   - Implement action resolution (`world/action_resolver.py`)
+   - Implement roll oracles (`world/oracles.py`)
 
-2. **Register Event Consumers**
-   - Add narrative system listeners for encounter events
-   - Add quest system listeners for encounter outcomes
-   - Register combat system as event consumer
+2. **Phase 2: Story & Consequences** (HIGH PRIORITY)
+   - Implement character persona system (`world/character_persona.py`)
+   - Extend consequence tracking (`world/consequence_engine.py`)
+   - Implement time and faction simulation (`world/time_system.py`)
 
-3. **Complete FSM Integration**
-   - Handle `combat_ended` in AdjudicationEngine.process()
-   - Transition FSM from `resolving_fight` to `completed`
-   - Clean up FSM when combat ends
+3. **Phase 3: Balance & Testing** (MEDIUM PRIORITY)
+   - Create simulation harness (`tools/simulation_harness.py`)
+   - Automated playtesting with persona-driven characters
+   - Balance tuning based on simulation data
 
-**Analysis Documents:**
-- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Comprehensive system analysis and gaps
+**Key Documents:**
+- `docs/RULES_SYSTEM_ASSESSMENT.md` - Complete rules gap analysis
+- `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Encounter system analysis
 - `docs/SESSION_PROGRESS.md` - Progress tracking log
+
+**Design Principles:**
+- Simple to adjudicate (old school flavor, d20 + modifier vs TN)
+- Roll-oracle driven mechanics
+- Story-rich consequences (factions, time, character lives)
+- Simulation-driven balance
+- Alignment with existing event/FSM architecture
 
 ### Priority 3: Dungeon Integration (When World System is Functional)
 - Integrate dungeon_neo subsystem into the main application

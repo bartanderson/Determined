@@ -11,8 +11,16 @@
 - Created comprehensive assessment document
 - Mapped alignment with existing event/FSM architecture
 
-### 2. Documentation Created ✅
+### 2. Simulation Harness ✅ (NEW)
+- Created `tools/simulation_harness.py` with dice roller, metrics collection
+- Created `tools/test_simulation_scenarios.py` with test scenarios
+- Fixed dice parsing to handle all dice notation correctly
+- All tests passing with real data and metrics
+- Committed and pushed to dj2 repository (feat/encounter-fsm-connectivity branch)
+
+### 3. Documentation Created ✅
 - `docs/RULES_SYSTEM_ASSESSMENT.md` - Complete rules gap analysis
+- `docs/SIMULATION_HARNESS_GUIDE.md` - Simulation harness documentation
 - Updated `docs/SESSION_PROGRESS.md` - This progress log
 
 ## Current State
@@ -120,7 +128,12 @@
 
 ### New Documents:
 - `docs/RULES_SYSTEM_ASSESSMENT.md` - Comprehensive rules gap analysis
+- `docs/SIMULATION_HARNESS_GUIDE.md` - Simulation harness documentation
 - `docs/SESSION_PROGRESS.md` (this file) - Progress tracking
+
+### New Code (in dj2 repository):
+- `tools/simulation_harness.py` - Core simulation infrastructure
+- `tools/test_simulation_scenarios.py` - Test scenarios for all systems
 
 ### Existing Documents Updated:
 - `docs/ENCOUNTER_SYSTEM_ANALYSIS.md` - Created in previous session
@@ -129,10 +142,39 @@
 ## Notes for Next Session
 
 - Review `docs/RULES_SYSTEM_ASSESSMENT.md` for full context
+- Review `docs/SIMULATION_HARNESS_GUIDE.md` for simulation usage
 - Start with Phase 1: Core mechanics (combat system)
+- Use simulation harness to test each system as it's built
 - Use `determined_query` for readiness checks before coding
 - Update this log as work progresses
 - Commit changes incrementally with clear messages
+
+## Simulation Harness Status
+
+**Location:** dj2 repository, feat/encounter-fsm-connectivity branch  
+**Status:** ✅ Working and committed  
+**Tests:** All passing with real data and metrics
+
+**What It Does:**
+- Tests skill checks across ability scores and targets
+- Tests combat balance across party/monster compositions
+- Tests encounter generation across levels and difficulties
+- Tests persona-driven decision making
+- Tests damage calculation
+
+**Current Results:**
+- Skill checks: Working correctly (43-69% success rates based on difficulty)
+- Combat balance: Reveals party composition differences
+- Encounter generation: Functional but needs tuning
+- Personas: Working as expected
+- Damage: Accurate calculations
+
+**Next Steps:**
+1. Build actual combat system (`world/combat_system.py`)
+2. Integrate with simulation harness
+3. Test with real character and monster data
+4. Build action resolution system
+5. Build roll oracles
 
 ## Alignment Check
 
