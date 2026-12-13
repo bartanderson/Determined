@@ -3,14 +3,87 @@
 > Auto-loaded at session start via OpenCode instructions.
 > Keep this current so every session begins with full orientation.
 
+## Branch Management Discipline (CRITICAL)
+
+**Rule: Finish and merge a branch before starting a new one.**
+
+With limited context windows and repeated compaction, juggling multiple branches is risky. 
+Always complete work on a feature branch, verify it works, and merge it before starting new work.
+
+**Workflow:**
+1. Create feature branch from main
+2. Implement and test on that branch
+3. Verify all tests pass
+4. Merge to main (using `determined_git` merge action)
+5. Delete feature branch
+6. Only then start new work
+
+**Never:**
+- Start new branch while previous branch is unmerged
+- Leave work in progress on multiple branches
+- Assume branches can be "juggled" without risk
+
+**Why:** Context compaction can lose track of which branch has what work. Clean branch management prevents divergent states and lost work.
+
+## Repository Work Discipline (CRITICAL)
+
+**Rule: dj2 is the work repository. Determined is for analysis and orchestration only.**
+
+**What goes in dj2:**
+- All actual game code (world/, tools/, tests/, config/)
+- Feature branches for implementation work
+- Handoff bundles (the actual code changes)
+- Game system documentation that lives with the code
+
+**What goes in Determined:**
+- Analysis and orchestration code (determined/ directory)
+- Tooling (tools/ directory)
+- Session context and tracking docs
+- High-level planning that informs dj2 work
+
+**What does NOT go in Determined:**
+- Game code (even "planning" code that will become game code)
+- Game system documentation that should live in dj2
+- Handoff bundles (these are dj2 artifacts)
+- OpenSpec changes for dj2 features (these belong in dj2's openspec/)
+
+**Why:** Mixing repositories causes confusion about where work lives and what state it's in. dj2 is the source of truth for the game. Determined is the tooling that helps build and analyze it.
+
 ## Current work
 
-- **Last merged**: `feat/visual-asset-system` and `feat/encounter-fsm-stubs` (2026-12-12)
-- **Repository state**: Clean on main, all feature branches merged and deleted
-- **Merge infrastructure**: Added merge action to `determined_git` tool for safe branch merging
+- **Last merged**: `feat/combat-system` and `feat/encounter-fsm-connectivity` (2026-12-13)
+- **Repository state**: dj2 main is 31 commits ahead of origin/main (not pushed)
+- **Integrated systems**: Combat system, action resolver, oracle system, simulation harness, integrated testing
 - **World system functionality** is the current focus (character creation, encounters, training, equipment, quests, navigation, lore)
 - **Dungeon integration** comes later (dungeons are discovered at the end of trails, not the starting point)
-- **Simulation harness**: ✅ Complete and working (2026-12-12) - enables automated balance testing
+- **Branch discipline**: Documented and enforced (see Branch Management Discipline section)
+- **Repository discipline**: Documented and enforced (see Repository Work Discipline section)
+
+### Branch Management Issue (2026-12-13) - RESOLVED
+
+**Problem discovered:** Two feature branches diverged from main without being merged:
+- `feat/combat-system`: Combat system, action resolver, integrated testing (14 commits)
+- `feat/encounter-fsm-connectivity`: Oracle system, simulation harness (6 commits)
+
+**Root cause:** Started new work on `feat/combat-system` before merging `feat/encounter-fsm-connectivity`, violating branch management discipline.
+
+**Resolution:** Both branches successfully merged into main via temporary branch (`temp-merge-test`). All work now integrated:
+- Combat system, action resolver, integrated testing
+- Oracle system, simulation harness, evaluation tools
+- All tests and documentation
+
+**Status:** ✅ Complete. Main is now 31 commits ahead of origin/main.
+
+### Repository Work Issue (2026-12-13) - DOCUMENTED
+
+**Problem discovered:** Planning artifacts for dj2 work were placed in Determined repository instead of dj2:
+- OpenSpec changes for dj2 features were in `Determined/openspec/changes/`
+- Handoff bundles were in `Determined/handoffs/dj2/`
+- This violates the repository work discipline
+
+**Correct location:** OpenSpec changes and handoff bundles for dj2 features belong in dj2 repository, not Determined.
+
+**Status:** Documented in Repository Work Discipline section above. Future work must follow this rule.
 
 ## Active priority
 
@@ -23,31 +96,37 @@
 
 **Dungeon integration** comes later - dungeons are discovered at the end of trails, through rock crevices, or under ruins. Focus on making the world system work first, then integrate dungeons when the world system is functional.
 
+**Branch discipline reminder:** Finish and merge current work before starting new branches. Do not juggle multiple unmerged branches.
+
 ## Recent accomplishments
 
-### Simulation Harness & Balance Testing (2026-12-12) - COMPLETE
-- **Created simulation harness**: `tools/simulation_harness.py` with dice roller, metrics collection, and persona system
-- **Created test scenarios**: `tools/test_simulation_scenarios.py` for skill checks, combat, encounter generation, damage
-- **Created evaluation tool**: `tools/evaluate_simulation_results.py` for comprehensive analysis
-- **Fixed simulation accuracy**: Improved combat simulation and encounter generation to use realistic mechanics
-- **Added degrees of success**: Critical success/failure mechanics for narrative consequences
-- **Created efficient oracle system**: `world/oracle_system.py` with precompiled lookup tables for O(1) access
-- **Created oracle tables**: `config/oracle_tables.yaml` with combat, spell, social, exploration outcomes
-- **Results**: 
-  - Skill checks working correctly (43-69% success rates based on difficulty)
-  - **Degrees of success now tracked**: Critical successes (18-47%), critical failures (8-37%)
-  - **Oracle outcomes integrated**: Margin-based outcomes with table-driven results
-  - Combat balance reveals party composition differences (Melee Heavy 83.5%, Caster Heavy 63.8%)
-  - Encounter generation fixed - level 1 encounters now work (100% success)
-  - Damage calculations accurate with proper scaling
-- **Key insights**:
-  - Small encounters too easy (93-100% success)
-  - Melee Heavy dominates, Caster Heavy struggles
-  - Large encounters appropriately challenging (21-69% success)
-  - **Degrees of success enable narrative consequences** - not just win/lose
-  - **Oracle system enables graded outcomes** - margin-based scaling with efficient lookup
-- **Status**: ✅ Complete and committed to dj2 (feat/encounter-fsm-connectivity branch)
-- **Next**: Build actual combat system using simulation insights and oracle outcomes
+### Branch Merge Resolution (2026-12-13) - COMPLETE
+
+**All feature branches merged into dj2 main:**
+- ✅ Combat system (`world/combat_system.py`) - turn-based combat with FSM, dice rolling, event integration
+- ✅ Action resolver (`world/action_resolver.py`) - skill checks, saves, contested checks
+- ✅ Oracle system (`world/oracle_system.py`) - efficient outcome generation with O(1) lookup
+- ✅ Simulation harness (`tools/simulation_harness.py`) - automated balance testing
+- ✅ Integrated game testing (`tools/test_game_integration.py`) - multi-system scenario testing
+- ✅ Oracle tables (`config/oracle_tables.yaml`) - combat, spell, social, exploration outcomes
+- ✅ Combat FSM configuration (`config/fsms/combat.json`)
+- ✅ All tests and documentation
+
+**Status:** ✅ Complete. Main is 31 commits ahead of origin/main. Ready to push.
+
+### Integrated Game Testing System (2026-12-13) - COMPLETE
+
+**Created comprehensive integrated testing framework:**
+- **Location:** `tools/test_game_integration.py` in dj2
+- **Purpose:** Exercise multiple game systems together in realistic scenarios
+- **Features:**
+  - Uses actual production code (no mocks)
+  - Data-driven scenarios (Python dicts)
+  - Command-line interface with isolation modes
+  - Event tracking and validation
+  - 5 working scenarios: goblin_ambush, wolf_encounter, swamp_navigation, village_negotiation, dungeon_crawl
+- **Status:** ✅ Complete and working (5/5 scenarios passing)
+- **Next:** Wire into AdjudicationEngine and AuthoritySystem, expand coverage, character creation automation
 
 ### Formal Methods & Architecture Validation (2026-12-12) - COMPLETE
 - **Created formal interface contracts**: `world/interfaces.py` defines architectural boundaries using Python Protocol classes
@@ -118,7 +197,84 @@
 
 ## Upcoming work
 
-### Priority 1: World System Functionality
+### Priority 1: Complete Integration and Push
+
+1. **Push dj2 main to remote**
+   - Main is 31 commits ahead of origin/main
+   - All integrated work needs to be published
+   - Verify remote state after push
+
+2. **Run integration tests**
+   - Verify all merged systems work together
+   - Run combat system tests
+   - Run action resolver tests
+   - Run integrated game testing scenarios
+   - Run simulation harness tests
+
+3. **Clean up old branches**
+   - Delete `feat/combat-system` (merged)
+   - Delete `feat/encounter-fsm-connectivity` (merged)
+   - Delete `temp-merge-test` (temporary)
+   - Delete `verify-merge` (temporary)
+
+### Priority 2: Wire Integrated Testing into Game Systems
+
+1. **Integrate with AdjudicationEngine**
+   - Add testing hooks to AdjudicationEngine
+   - Enable testing system to validate actions during play
+   - Provide testing context for scenario execution
+
+2. **Integrate with AuthoritySystem**
+   - Use ActionResolver for action validation
+   - Use CombatSystem for combat action validation
+   - Add testing-based validation rules
+
+3. **Enable real player actions**
+   - Wire testing system into actual gameplay
+   - Provide feedback loops for player decisions
+   - Validate actions with real game mechanics
+
+### Priority 3: Character Creation Automation
+
+1. **Enhance conversational character creation**
+   - Improve existing `guide_character_creation()` in narrative_system
+   - Add guided choices with options and paths
+   - Probe interests and lock in decisions
+   - Provide wrap-up description with name, background, particulars
+
+2. **Add automated testing for character creation**
+   - Test different character builds (fighter, wizard, rogue, cleric)
+   - Test character creation with different choices
+   - Validate character stats and equipment
+   - Test edge cases
+
+3. **Integrate with simulation harness**
+   - Use simulation harness for automated character testing
+   - Integrate oracle system for outcome generation
+   - Test character builds with simulation scenarios
+
+### Priority 4: Expand Integration Testing Coverage
+
+1. **Add more combat scenarios**
+   - Different enemy types (orc_warrior, dire_wolf, zombie, etc.)
+   - Different party compositions (caster-heavy, melee-heavy, balanced)
+   - Combat with flee mechanics, defend actions, healing items
+   - Boss encounters (goblin_boss, orc_chieftain, etc.)
+
+2. **Add more skill challenge scenarios**
+   - All 18 D&D skills covered
+   - Different ability score ranges
+   - Advantage/disadvantage scenarios
+   - Group skill checks, contested checks
+
+3. **Add social and exploration scenarios**
+   - Negotiation scenarios (Persuasion, Deception, Intimidation)
+   - Insight checks (reading NPC intentions)
+   - Animal handling, performance scenarios
+   - Travel and navigation checks, survival checks
+
+### Priority 5: World System Functionality (Ongoing)
+
 1. **Conversational character creation**
    - Make character creation conversational and engaging
    - Integrate with existing character creation infrastructure
