@@ -37,7 +37,7 @@
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { 
         "baseURL": "http://127.0.0.1:8083/v1" , 
-        "timeout":300000
+        "timeout":900000
       },
       "models": {
         "Qwen4-35B-A3B-Q3_K_S.gguf": {
@@ -51,7 +51,7 @@
             }
           },
           "limit": {
-            "context": 163840,
+            "context": 65536,
             "output": 32768
           }
         }
