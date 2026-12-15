@@ -43,6 +43,17 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": "Write|Edit|Read|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/grounding_hook.py",
+            "shell": "bash",
+            "timeout": 5
+          }
+        ]
+      },
+      {
         "matcher": "PowerShell|Bash",
         "hooks": [
           {
