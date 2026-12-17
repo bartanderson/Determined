@@ -8,7 +8,7 @@ No feature branch created this session.
 
 ### Grounding Enforcement Hook Implementation
 
-**Objective:** Implement a grounding enforcement hook similar to the SLBlender project that would check repository context and intended project before allowing work to proceed.
+**Objective:** Implement a grounding enforcement hook that would check repository context and intended project before allowing work to proceed.
 
 **Key decisions made:**
 1. **Implement grounding enforcement hook**

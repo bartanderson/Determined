@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Test script to demonstrate what the grounding hook would check.
-This simulates the enforcement mechanism from SLBlender.
+This simulates the enforcement mechanism for repository grounding.
 """
 
 import os
