@@ -43,7 +43,8 @@
         "Qwen4-35B-A3B-Q3_K_S.gguf": {
           "name": "Qwen4 35B A3B (Q3_K_S)",
           "capabilities": {
-            "tools": true
+            "tools": true,
+            "vision": true
           },
           "body": {
             "chat_template_kwargs": {
