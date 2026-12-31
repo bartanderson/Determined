@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/qwen4-35b",
+  "model": "local-qwen4/qwen4-35b",
   "compaction": {
     "auto": true,
     "background": true,
@@ -20,38 +20,15 @@
     }
   },
   "providers": {
-    "local": {
-      "name": "Local llama-server (agent profile)",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": { "baseURL": "http://127.0.0.1:8083/v1" },
-      "models": { 
-        "qwen4-35b": { 
-          "name": "Qwen4 35B A3B",
-          "capabilities": {
-            "tools": true
-          },
-          "body": {
-            "chat_template_kwargs": {
-              "enable_thinking": false
-            }
-          },
-          "limit": {
-            "input": 49152,
-            "context": 65536,
-            "output": 32768 
-          } 
-        }
-      }
-    },
     "local-qwen4": {
       "name": "Local llama-server qwen4",
       "package": "@opencode/ai/providers/openai-compatible",
-      "settings": { 
-        "baseURL": "http://127.0.0.1:8083/v1" , 
-        "timeout":900000
+      "settings": {
+        "baseURL": "http://127.0.0.1:8083/v1",
+        "timeout": 900000
       },
       "models": {
-        "Qwen4-35B-A3B-Q3_K_S.gguf": {
+        "qwen4-35b": {
           "name": "Qwen4 35B A3B (Q3_K_S)",
           "capabilities": {
             "tools": true,
@@ -59,12 +36,13 @@
           },
           "body": {
             "chat_template_kwargs": {
-              "enable_thinking": false
+              "enable_thinking": true
             }
           },
           "limit": {
+            "input": 49152,
             "context": 65536,
-            "output": 32768
+            "output": 16384
           }
         }
       }

@@ -4,13 +4,6 @@
 # Backend: llama-server (llama.cpp built-in OpenAI-compatible server).
 #
 # Model/port come from the active profile (see _PROFILES; select with env
-# DETERMINED_LLM_PROFILE or determined.cfg [llm] profile). Default "analysis":
-# Qwen3-VL-8B-Thinking (Q4_K_M) on GPU, port 8081, launched on demand by ui_server.py.
-# Text-only use: no mmproj is loaded. /no_think system prefix suppresses chain-of-thought
-# for text calls -- do NOT add --jinja to the analysis profile (triggers llama.cpp
-# thinking-suppression bug #20182; untested without the mmproj, so left off).
-# No always-on service required. start_server() / stop_server() manage the subprocess.
-#
 # Public API:
 #   generate(prompt)   -> str | None   -- single prompt, text completion
 #   chat(messages)     -> str | None   -- message list, chat completion
@@ -40,27 +33,15 @@ LLM_MAX_TOKENS   = 1200
 
 # Server launch config — used by start_server() / stop_server()
 LLM_SERVER_EXE   = r"C:\Users\bartl\models\llama-server\llama-server.exe"
-_VL_SNAPSHOT     = r"C:\hf_cache\hub\models--Qwen--Qwen3-VL-8B-Thinking-GGUF\snapshots\bca5838231f8cc1303cf8810afffcfbdc41bc75a"
 
 # Server profiles. Exactly one is active per process, chosen by
 # determined.config.get_llm_profile() (env DETERMINED_LLM_PROFILE > determined.cfg
 # [llm] profile > "analysis"). Add a profile here; do not fork this module.
-#   analysis -- Determined's own narrow calls (decompose / narrate). Qwen3-VL-8B used as a
-#               text model (no mmproj). Do NOT add --jinja: triggers llama.cpp #20182
-#               thinking-suppression bug. ctx 32768 = Qwen3-VL native max.
 #   agent    -- the model a coding agent (opencode) drives. Text-only MoE with experts on
 #               CPU so it fits an 8 GB card alongside a 32k KV cache. Needs --jinja for
 #               tool calling. Separate port so it never collides with `analysis`.
 # Only one profile's server fits in VRAM at a time on the 8 GB card.
 _PROFILES: dict[str, dict] = {
-    "analysis": {
-        "port": 8081,
-        "display_name": "Qwen3-VL-8B",
-        "model_path": _VL_SNAPSHOT + r"\Qwen3VL-8B-Thinking-Q4_K_M.gguf",
-        "server_args": ["--ctx-size", "32768", "-ngl", "99"],
-        "prefix_no_think": True,
-        "chat_kwargs": {},
-    },
     # "agent": {
     #     "port": 8083,
     #     "display_name": "Qwen3.6-35B-A3B",
@@ -242,29 +223,15 @@ is_available_quality = is_available
 
 
 def warmup(wait_seconds: int = 30, probe_timeout: int = LLM_COLD_TIMEOUT) -> bool:
-    """Block until the model is responding, or give up after wait_seconds."""
-    global _warming, _unreachable_until
-    _unreachable_until = 0.0
-    _warming = True
-    try:
-        deadline = time.monotonic() + wait_seconds
-        attempt = 0
-        while time.monotonic() < deadline:
-            attempt += 1
-            remaining = deadline - time.monotonic()
-            this_timeout = min(probe_timeout, remaining)
-            if this_timeout <= 0:
-                break
-            result = generate("ping", timeout=int(this_timeout))
-            if result is not None:
-                logger.info("llm_client.warmup: ready after %d probe(s)", attempt)
-                return True
-            if time.monotonic() < deadline:
-                time.sleep(min(2, deadline - time.monotonic()))
-        logger.warning("llm_client.warmup: not ready within %ds", wait_seconds)
-        return False
-    finally:
-        _warming = False
+    """Block until the server reports healthy (200), or give up after wait_seconds."""
+    deadline = time.monotonic() + wait_seconds
+    while time.monotonic() < deadline:
+        if is_available(timeout=3):
+            logger.info("llm_client.warmup: ready")
+            return True
+        time.sleep(1)
+    logger.warning("llm_client.warmup: not ready within %ds", wait_seconds)
+    return False
 
 
 _PORT_RE = re.compile(r"--port[ =]+(\d+)")
