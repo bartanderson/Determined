@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/qwen36-35b",
+  "model": "local/qwen4-35b",
   "compaction": {
     "auto": true,
     "background": true,
@@ -9,14 +9,24 @@
       "tokens": 12000
     }
   },
+  "agents": {
+    "explore": {
+      "mode": "subagent",
+      "steps": 8
+    },
+    "general": {
+      "mode": "subagent",
+      "steps": 10
+    }
+  },
   "providers": {
     "local": {
       "name": "Local llama-server (agent profile)",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "http://127.0.0.1:8083/v1" },
       "models": { 
-        "qwen36-35b": { 
-          "name": "Qwen3.6 35B A3B",
+        "qwen4-35b": { 
+          "name": "Qwen4 35B A3B",
           "capabilities": {
             "tools": true
           },
@@ -26,6 +36,7 @@
             }
           },
           "limit": {
+            "input": 49152,
             "context": 65536,
             "output": 32768 
           } 
